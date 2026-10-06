@@ -1902,3 +1902,30 @@ img, table { max-width: 100%; }
 @media (prefers-reduced-motion: reduce) {
   .hero-beam, .hero-orb, .hero-grid-drift, .scroll-cue-line::after { animation: none; }
 }
+
+/* ===== Mobile responsiveness — additive only, desktop untouched ===== */
+/* Body-level guard AFTER layout fixes above; containment lives per-component. */
+html, body { max-width: 100%; overflow-x: clip; }
+.landing-page, .standings-page { overflow-x: clip; }
+
+@media (max-width: 768px) {
+  /* iOS Safari: fixed attachment is ignored/janky — scroll instead */
+  .standings-page { background-attachment: scroll; }
+  /* Countdown cells wrap instead of squeezing off-screen */
+  .countdown { flex-wrap: wrap; justify-content: center; row-gap: 8px; }
+}
+
+@media (max-width: 640px) {
+  /* Hero + section CTAs become full-width stacked touch targets */
+  .cta-stack > * { width: 100%; justify-content: center; min-height: 44px; }
+  /* Match Center fixture: TEAM A / VS / TEAM B stacks vertically */
+  .fixture-vs { grid-template-columns: minmax(0, 1fr) !important; row-gap: 10px; text-align: center; }
+  .fixture-vs > div { justify-content: center !important; text-align: center !important; }
+}
+
+@media (max-width: 430px) {
+  /* Tight tracking that would otherwise push ESPORTS BANILAD off 320px screens */
+  .hero-sub { letter-spacing: 0.22em !important; }
+  .esports-eyebrow { letter-spacing: 0.22em; }
+  .countdown-cell { min-width: 60px !important; }
+}

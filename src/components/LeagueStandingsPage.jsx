@@ -378,7 +378,7 @@ export default function LeagueStandingsPage({ initialView, initialPhase, results
                               {hasResult ? 'Final' : 'Upcoming'}
                             </span>
                           </div>
-                          <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 sm:gap-4">
+                          <div className="fixture-vs grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 sm:gap-4">
                             <FixtureTeam team={match.teamA} winner={winnerId === match.teamA?.id} />
                             <span className="px-1 text-[9px] font-black text-slate-600">VS</span>
                             <div className="flex justify-end text-right">

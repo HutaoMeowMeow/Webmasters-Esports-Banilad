@@ -77,6 +77,16 @@ export default function EsportsLayout() {
     setMobileMenuOpen(false);
   }, [location.pathname]);
 
+  // Lock background scroll while the mobile panel is open
+  useEffect(() => {
+    if (!mobileMenuOpen) return undefined;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [mobileMenuOpen]);
+
   const tournamentTitle = tournament?.name || 'WEBMASTERS ESPORTS BANILAD';
   const tournamentYear = tournament?.date?.slice(0, 4);
   const tournamentOrganizer = tournament?.organizer || 'University of Cebu – Banilad';

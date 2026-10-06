@@ -28,10 +28,10 @@ export default function Countdown({ target }) {
     { v: parts.seconds, l: 'SECONDS' },
   ];
   return (
-    <div className="flex items-stretch gap-2" role="timer" aria-label="Match countdown">
+    <div className="countdown flex items-stretch gap-2" role="timer" aria-label="Match countdown">
       {cells.map((c, i) => (
         <div key={c.l} className="flex items-center gap-2">
-          <div className="esports-card min-w-[64px] px-3 py-2 text-center">
+          <div className="countdown-cell esports-card min-w-[64px] px-3 py-2 text-center">
             <p className="font-display text-xl font-black tabular-nums text-white">{String(c.v).padStart(2, '0')}</p>
             <p className="mt-0.5 text-[9px] font-bold tracking-[0.2em] text-slate-500">{c.l}</p>
           </div>

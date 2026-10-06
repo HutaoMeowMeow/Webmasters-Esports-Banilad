@@ -145,7 +145,7 @@ export default function LandingPage() {
           <span className="h-px w-10 bg-[rgba(30,99,255,0.5)]" /> UC-BANILAD · SEASON 2026 <span className="h-px w-10 bg-[rgba(30,99,255,0.5)]" />
         </span>
 
-        <div className="relative z-10 mx-auto w-full max-w-5xl px-4 py-20 text-center sm:px-6">
+        <div className="relative z-10 mx-auto w-full max-w-6xl px-4 py-20 text-center sm:px-6">
           <p data-scroll-reveal className="esports-eyebrow mb-5">
             University of Cebu – Banilad
           </p>
@@ -159,10 +159,10 @@ export default function LandingPage() {
               <span className="absolute -inset-4 -z-10 rounded-full bg-[rgba(30,99,255,0.14)] blur-3xl" aria-hidden="true" />
             </span>
           </div>
-          <h1 data-scroll-reveal className="font-display text-[13vw] font-black leading-[0.88] tracking-tight sm:text-7xl md:text-8xl lg:text-[7.5rem]">
+          <h1 data-scroll-reveal className="mx-auto max-w-full break-words font-display text-[12vw] font-black leading-[0.88] tracking-tight sm:break-normal sm:whitespace-nowrap sm:text-7xl md:text-8xl lg:text-[7.5rem]">
             <span className="wm-hero-title">WEBMASTERS</span>
           </h1>
-          <p data-scroll-reveal className="mt-3 font-display text-base font-extrabold tracking-[0.32em] text-[#e0e6ed] sm:text-2xl md:text-3xl">
+          <p data-scroll-reveal className="hero-sub mt-3 font-display text-base font-extrabold tracking-[0.32em] text-[#e0e6ed] sm:text-2xl md:text-3xl">
             ESPORTS BANILAD
           </p>
           <p data-scroll-reveal className="mt-5 font-display text-[11px] tracking-[0.42em] text-[#9ec1ff] sm:text-xs">
@@ -172,7 +172,7 @@ export default function LandingPage() {
             Official esports organization of
             <span className="block text-slate-300">the University of Cebu – Banilad.</span>
           </p>
-          <div data-scroll-reveal className="mt-8 flex flex-wrap justify-center gap-3">
+          <div data-scroll-reveal className="cta-stack mt-8 flex flex-wrap justify-center gap-3">
             <Link
               to="/teams"
               className="esports-btn inline-flex items-center gap-2 bg-[#1e63ff] px-7 py-3.5 text-white shadow-[0_10px_36px_-10px_rgba(30,99,255,0.7)] hover:bg-[#1d4ed8]"
@@ -377,7 +377,7 @@ export default function LandingPage() {
           <p data-scroll-reveal className="mt-2 text-center font-display text-[10px] tracking-[0.34em] text-slate-500">
             FOLLOW THE COMPETITION
           </p>
-          <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+          <div className="mt-8 grid grid-cols-1 gap-3 min-[480px]:grid-cols-2 sm:grid-cols-3 lg:grid-cols-5">
             {[
               { to: '/intramurals/schedule', label: 'MATCHES', desc: 'Upcoming and completed games.', icon: Swords },
               { to: '/intramurals/standings', label: 'STANDINGS', desc: 'Track team rankings.', icon: Trophy },
