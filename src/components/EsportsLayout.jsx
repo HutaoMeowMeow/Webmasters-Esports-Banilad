@@ -14,6 +14,8 @@ import {
   ChevronDown,
   ClipboardList,
   UserCog,
+  Volume2,
+  VolumeX,
 } from 'lucide-react';
 import TournamentSetup from './TournamentSetup';
 import TeamManagement from './TeamManagement';
@@ -33,6 +35,12 @@ import RegistrationsAdminPage from './RegistrationsAdminPage';
 import AccessControlPage from './AccessControlPage';
 import { useTournament } from '../context/TournamentContext';
 import { useFirebaseAuth } from '../context/FirebaseAuthContext';
+import {
+  attachGlobalSoundFx,
+  isSfxEnabled,
+  onSfxChange,
+  setSfxEnabled,
+} from '../modules/soundFx';
 
 export default function EsportsLayout() {
   const location = useLocation();
@@ -53,6 +61,11 @@ export default function EsportsLayout() {
   const [intramuralsMenuOpen, setIntramuralsMenuOpen] = useState(false);
   const intramuralsMenuRef = useRef(null);
   const isAdmin = Boolean(adminUser);
+  const [sfxOn, setSfxOn] = useState(isSfxEnabled);
+
+  // Global UI sound effects — one delegated listener pair for the whole app.
+  useEffect(() => attachGlobalSoundFx(), []);
+  useEffect(() => onSfxChange(setSfxOn), []);
 
   // Close dropdowns on outside click / Escape / route change
   useEffect(() => {
@@ -245,7 +258,7 @@ export default function EsportsLayout() {
                     <div
                       role="menu"
                       aria-label="Intramurals section"
-                      className="absolute left-1/2 top-[calc(100%+14px)] z-50 w-56 -translate-x-1/2 overflow-hidden rounded-md border border-[rgba(30,99,255,0.35)] bg-[#060b18] shadow-[0_24px_60px_-12px_rgba(0,0,0,0.8)]"
+                      className="animate-pop-in wm-dropdown-center absolute left-1/2 top-[calc(100%+14px)] z-50 w-56 -translate-x-1/2 overflow-hidden rounded-md border border-[rgba(30,99,255,0.35)] bg-[#060b18] shadow-[0_24px_60px_-12px_rgba(0,0,0,0.8)]"
                     >
                       <p className="border-b border-white/[0.07] px-4 py-2.5 font-display text-[10px] font-bold tracking-[0.22em] text-[#7fb3ff]">
                         INTRAMURALS 2026
@@ -301,7 +314,7 @@ export default function EsportsLayout() {
                       <div
                         role="menu"
                         aria-label="Admin panel"
-                        className="absolute right-0 top-[calc(100%+10px)] z-50 w-60 overflow-hidden rounded-md border border-[rgba(30,99,255,0.35)] bg-[#060b18] shadow-[0_24px_60px_-12px_rgba(0,0,0,0.8)]"
+                        className="animate-pop-in absolute right-0 top-[calc(100%+10px)] z-50 w-60 overflow-hidden rounded-md border border-[rgba(30,99,255,0.35)] bg-[#060b18] shadow-[0_24px_60px_-12px_rgba(0,0,0,0.8)]"
                       >
                         <p className="flex items-center gap-2 border-b border-white/[0.07] px-4 py-2.5 font-display text-[10px] font-bold tracking-[0.22em] text-[#7fb3ff]">
                           <ShieldCheck className="h-3.5 w-3.5" /> ADMIN PANEL
@@ -355,11 +368,26 @@ export default function EsportsLayout() {
                   JOIN DISCORD
                 </a>
 
+                {/* Sound Effects Toggle */}
+                <button
+                  type="button"
+                  onClick={() => setSfxEnabled(!sfxOn)}
+                  aria-pressed={sfxOn}
+                  className={`p-2 rounded-xl border transition-all active:scale-90 ${
+                    sfxOn
+                      ? 'bg-[#17212b] border-[#385a77] text-sky-300'
+                      : 'bg-slate-900 border-slate-800 text-slate-500 hover:text-white hover:border-slate-700'
+                  }`}
+                  title={sfxOn ? 'Mute interface sounds' : 'Enable interface sounds'}
+                >
+                  {sfxOn ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
+                </button>
+
                 {/* Stage Focus Mode Toggle */}
                 <button
                   type="button"
                   onClick={() => setFocusMode(true)}
-                  className="p-2 rounded-xl bg-slate-900 border border-slate-800 text-slate-400 hover:text-white hover:border-slate-700 transition-colors"
+                  className="p-2 rounded-xl bg-slate-900 border border-slate-800 text-slate-400 hover:text-white hover:border-slate-700 transition-all active:scale-90"
                   title="Stage Broadcast Mode (Hide Navbar)"
                 >
                   <Maximize2 className="w-4 h-4" />
@@ -455,14 +483,29 @@ export default function EsportsLayout() {
                 </div>
               )}
 
-              <a
-                href="https://discord.gg/kJvXfFTs8s"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex w-full items-center justify-center gap-2 py-2.5 rounded-xl bg-[#1e63ff] text-white text-xs font-bold"
-              >
-                JOIN DISCORD
-              </a>
+              <div className="flex gap-2">
+                <a
+                  href="https://discord.gg/kJvXfFTs8s"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex flex-1 items-center justify-center gap-2 py-2.5 rounded-xl bg-[#1e63ff] text-white text-xs font-bold"
+                >
+                  JOIN DISCORD
+                </a>
+                <button
+                  type="button"
+                  onClick={() => setSfxEnabled(!sfxOn)}
+                  aria-pressed={sfxOn}
+                  title={sfxOn ? 'Mute interface sounds' : 'Enable interface sounds'}
+                  className={`grid w-11 place-items-center rounded-xl border transition-all active:scale-90 ${
+                    sfxOn
+                      ? 'border-[#385a77] bg-[#17212b] text-sky-300'
+                      : 'border-slate-700 bg-slate-900 text-slate-400'
+                  }`}
+                >
+                  {sfxOn ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
+                </button>
+              </div>
 
               {isAdmin && (
                 <button
@@ -498,7 +541,6 @@ export default function EsportsLayout() {
               path="/intramurals/schedule"
               element={
                 <IntramuralsSection
-                  active="/intramurals/schedule"
                   title={<>INTRAMURALS <span className="wm-hero-title">SCHEDULE</span></>}
                   eyebrow="Intramurals 2026 · Fixtures"
                   initialView="MATCHES"
@@ -509,7 +551,6 @@ export default function EsportsLayout() {
               path="/intramurals/standings"
               element={
                 <IntramuralsSection
-                  active="/intramurals/standings"
                   title={<>INTRAMURALS <span className="wm-hero-title">STANDINGS</span></>}
                   eyebrow="Intramurals 2026 · Tables"
                   initialView="STANDINGS"
@@ -520,7 +561,6 @@ export default function EsportsLayout() {
               path="/intramurals/bracket"
               element={
                 <IntramuralsSection
-                  active="/intramurals/bracket"
                   title={<>INTRAMURALS <span className="wm-hero-title">BRACKET</span></>}
                   eyebrow="Intramurals 2026 · Playoffs"
                   initialView="BRACKET"
@@ -532,7 +572,6 @@ export default function EsportsLayout() {
               path="/intramurals/results"
               element={
                 <IntramuralsSection
-                  active="/intramurals/results"
                   title={<>INTRAMURALS <span className="wm-hero-title">RESULTS</span></>}
                   eyebrow="Intramurals 2026 · Verified scores"
                   initialView="MATCHES"

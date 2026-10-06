@@ -115,7 +115,7 @@ function FixtureTeam({ team, winner }) {
   );
 }
 
-export default function LeagueStandingsPage({ initialView, initialPhase, resultsOnly = false, eyebrow, heading }) {
+export default function LeagueStandingsPage({ initialView, initialPhase, resultsOnly = false, eyebrow, heading, hideViewTabs = false }) {
   const {
     tournament,
     activeGame,
@@ -238,31 +238,34 @@ export default function LeagueStandingsPage({ initialView, initialPhase, results
         </div>
       </section>
 
-      {/* Match Center views — spec section 9 */}
-      <div className="border-b border-[rgba(148,163,184,0.14)] bg-[#050814]">
-        <div className="mx-auto flex max-w-[1440px] gap-2 overflow-x-auto px-4 py-3 sm:px-6 lg:px-8" role="tablist" aria-label="Match Center views">
-          {VIEWS.map((v) => (
-            <button
-              key={v}
-              type="button"
-              role="tab"
-              aria-selected={view === v}
-              onClick={() => {
-                setView(v);
-                if (v === 'BRACKET') setPhase('Playoffs');
-                if (v === 'MATCHES' || v === 'STANDINGS') setPhase('Group Stage');
-              }}
-              className={`esports-btn whitespace-nowrap px-4 py-2 ${
-                view === v
-                  ? 'bg-[#1e63ff] text-white'
-                  : 'border border-white/10 text-slate-400 hover:border-[#1e63ff] hover:text-white'
-              }`}
-            >
-              {v}
-            </button>
-          ))}
+      {/* Match Center views — spec section 9 (hidden when embedded in the
+          intramurals section, where the shared sub-nav owns switching) */}
+      {!hideViewTabs && (
+        <div className="border-b border-[rgba(148,163,184,0.14)] bg-[#050814]">
+          <div className="mx-auto flex max-w-[1440px] gap-2 overflow-x-auto px-4 py-3 sm:px-6 lg:px-8" role="tablist" aria-label="Match Center views">
+            {VIEWS.map((v) => (
+              <button
+                key={v}
+                type="button"
+                role="tab"
+                aria-selected={view === v}
+                onClick={() => {
+                  setView(v);
+                  if (v === 'BRACKET') setPhase('Playoffs');
+                  if (v === 'MATCHES' || v === 'STANDINGS') setPhase('Group Stage');
+                }}
+                className={`esports-btn whitespace-nowrap px-4 py-2 ${
+                  view === v
+                    ? 'bg-[#1e63ff] text-white'
+                    : 'border border-white/10 text-slate-400 hover:border-[#1e63ff] hover:text-white'
+                }`}
+              >
+                {v}
+              </button>
+            ))}
+          </div>
         </div>
-      </div>
+      )}
 
       {/* Three-column magazine layout */}
       <div className="league-center-layout mx-auto max-w-[1440px] gap-6 px-4 py-6 sm:px-6 lg:px-8">

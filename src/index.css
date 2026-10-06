@@ -1932,3 +1932,43 @@ html, body { max-width: 100%; overflow-x: clip; }
   .esports-eyebrow { letter-spacing: 0.22em; }
   .countdown-cell { min-width: 60px !important; }
 }
+
+/* ===== UI sound & motion polish — dropdowns, menus, micro-interactions ===== */
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-pop-in {
+  animation: pop-in 160ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  transform-origin: top center;
+}
+
+/* The intramurals dropdown panel keeps its centering transform, so give it
+   a variant that preserves translateX(-50%). */
+.wm-dropdown-center.animate-pop-in {
+  animation-name: pop-in-centered;
+}
+
+@keyframes pop-in-centered {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -6px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-pop-in {
+    animation: none;
+  }
+}

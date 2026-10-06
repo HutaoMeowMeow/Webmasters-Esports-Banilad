@@ -5,6 +5,7 @@ import { useTournament } from '../context/TournamentContext';
 import { gameShort } from '../modules/games';
 import { getNextUpcomingMatch } from '../modules/tournamentStatus';
 import EmptyState from './ui/EmptyState';
+import IntramuralsNav from './IntramuralsNav';
 
 // INTRAMURALS → Overview. Real data only; polished empty states when absent.
 export default function IntramuralsOverview() {
@@ -75,6 +76,9 @@ export default function IntramuralsOverview() {
             <Link to="/intramurals/standings" className="esports-btn inline-flex items-center gap-2 border border-white/20 bg-white/[0.04] px-6 py-3 text-white hover:border-[#1e63ff]">
               VIEW STANDINGS
             </Link>
+          </div>
+          <div className="mx-auto mt-4 max-w-2xl">
+            <IntramuralsNav centered />
           </div>
         </div>
       </section>
