@@ -3,15 +3,11 @@ import { Link } from 'react-router-dom';
 import { Archive, Camera, CheckSquare, Pencil, RotateCcw, Trash2, UserPlus, X } from 'lucide-react';
 import { useTournament } from '../context/TournamentContext';
 import { optimizeImageFile } from '../modules/imageUtils';
+import { PLAYER_ROLES } from '../modules/playerRoles';
 import ConfirmModal from './ui/ConfirmModal';
 
 const createPlayerId = () =>
   globalThis.crypto?.randomUUID?.() || `player-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
-
-const PLAYER_ROLES = {
-  mlbb: ['Core', 'Mid', 'Exp', 'Gold', 'Roam', 'Sub'],
-  valorant: ['Controller', 'Duelist', 'Sentinel', 'Initiator', 'Sub'],
-};
 
 export default function TeamRosterManager({ team, onClose }) {
   const { updateTeam } = useTournament();

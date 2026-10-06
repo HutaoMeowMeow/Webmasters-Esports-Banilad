@@ -12,6 +12,13 @@ service cloud.firestore {
       allow write: if isOrganizer();
     }
 
+    // Public OIC registration intake: anyone may submit (create),
+    // but only organizers can read, verify, approve, or reject.
+    match /registrations/{registrationId} {
+      allow create: if true;
+      allow read, update, delete: if isOrganizer();
+    }
+
     match /organizers/{uid} {
       allow read, write: if false;
     }

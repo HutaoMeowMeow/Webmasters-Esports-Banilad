@@ -12,6 +12,7 @@ import {
   Minimize2,
   LogOut,
   ChevronDown,
+  ClipboardList,
 } from 'lucide-react';
 import TournamentSetup from './TournamentSetup';
 import TeamManagement from './TeamManagement';
@@ -26,6 +27,8 @@ import LandingPage from './LandingPage';
 import PlayerStatsPage from './PlayerStatsPage';
 import TeamCompetitionPage from './TeamCompetitionPage';
 import AdminLoginPage from './AdminLoginPage';
+import RegistrationPage from './RegistrationPage';
+import RegistrationsAdminPage from './RegistrationsAdminPage';
 import { useTournament } from '../context/TournamentContext';
 import { useFirebaseAuth } from '../context/FirebaseAuthContext';
 
@@ -95,9 +98,11 @@ export default function EsportsLayout() {
     { to: '/standings', label: 'MATCHES', icon: Trophy },
     { to: '/teams', label: 'TEAMS', icon: Users },
     { to: '/players', label: 'PLAYERS', icon: Users },
+    { to: '/register', label: 'REGISTER', icon: ClipboardList },
   ];
 
   const adminNavItems = [
+    { to: '/registrations', label: 'OIC Registrations', icon: ClipboardList },
     { to: '/schedule', label: 'Schedule Management', icon: Calendar },
     { to: '/manage-teams', label: 'Team Management', icon: Users },
     { to: '/admin', label: 'Control Room', icon: ShieldCheck },
@@ -114,7 +119,7 @@ export default function EsportsLayout() {
 
   const isIntramuralsActive = location.pathname.startsWith('/intramurals');
 
-  const isAdminRouteActive = ['/schedule', '/manage-teams', '/admin', '/setup'].some((p) =>
+  const isAdminRouteActive = ['/registrations', '/schedule', '/manage-teams', '/admin', '/setup'].some((p) =>
     location.pathname.startsWith(p)
   );
 
@@ -476,6 +481,8 @@ export default function EsportsLayout() {
         <div key={location.pathname} className="animate-fadeIn">
           <Routes>
             <Route path="/" element={<LandingPage />} />
+            <Route path="/register" element={<RegistrationPage />} />
+            <Route path="/registrations" element={requireAdmin(<RegistrationsAdminPage />)} />
             <Route path="/setup" element={requireAdmin(<TournamentSetup />)} />
             <Route path="/teams" element={<TeamCompetitionPage />} />
             <Route path="/manage-teams" element={requireAdmin(<TeamManagement />)} />

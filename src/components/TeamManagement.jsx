@@ -14,17 +14,9 @@ import ConfirmModal from './ui/ConfirmModal';
 import { useToast } from './ui/Toast';
 import TeamRosterManager from './TeamRosterManager';
 import { optimizeImageFile } from '../modules/imageUtils';
+import { UC_DEPARTMENTS } from '../modules/departments';
 
-const UCB_DEPARTMENT_PRESETS = [
-  { name: 'College of Computer Studies', tag: 'CCS' },
-  { name: 'College of Business Administration', tag: 'CBA' },
-  { name: 'College of Teacher Education', tag: 'CTE' },
-  { name: 'College of Criminal Justice', tag: 'CCJ' },
-  { name: 'College of Engineering', tag: 'COE' },
-  { name: 'College of Arts and Sciences', tag: 'CAS' },
-  { name: 'College of Hospitality Management', tag: 'CHM' },
-  { name: 'College of Nursing & Allied Health', tag: 'CNAHS' },
-];
+const UCB_DEPARTMENT_PRESETS = UC_DEPARTMENTS;
 
 const emptyForm = {
   editingTeamId: null,

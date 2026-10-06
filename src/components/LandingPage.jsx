@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef } from 'react';
-import { CalendarDays, ChevronDown, ChevronRight, Crown, Flag, Gamepad2, Medal, Swords, Trophy, Users } from 'lucide-react';
+import { CalendarDays, ChevronDown, ChevronRight, ClipboardList, Crown, Flag, Gamepad2, Medal, Swords, Trophy, Users } from 'lucide-react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useTournament } from '../context/TournamentContext';
 import { gameShort } from '../modules/games';
@@ -174,8 +174,14 @@ export default function LandingPage() {
           </p>
           <div data-scroll-reveal className="cta-stack mt-8 flex flex-wrap justify-center gap-3">
             <Link
-              to="/teams"
+              to="/register"
               className="esports-btn inline-flex items-center gap-2 bg-[#1e63ff] px-7 py-3.5 text-white shadow-[0_10px_36px_-10px_rgba(30,99,255,0.7)] hover:bg-[#1d4ed8]"
+            >
+              <ClipboardList className="h-4 w-4" /> REGISTER TEAM
+            </Link>
+            <Link
+              to="/teams"
+              className="esports-btn inline-flex items-center gap-2 border border-white/20 bg-white/[0.04] px-7 py-3.5 text-white backdrop-blur hover:border-[#1e63ff]"
             >
               EXPLORE TEAMS <ChevronRight className="h-4 w-4" />
             </Link>
