@@ -13,6 +13,7 @@ import {
   LogOut,
   ChevronDown,
   ClipboardList,
+  UserCog,
 } from 'lucide-react';
 import TournamentSetup from './TournamentSetup';
 import TeamManagement from './TeamManagement';
@@ -29,6 +30,7 @@ import TeamCompetitionPage from './TeamCompetitionPage';
 import AdminLoginPage from './AdminLoginPage';
 import RegistrationPage from './RegistrationPage';
 import RegistrationsAdminPage from './RegistrationsAdminPage';
+import AccessControlPage from './AccessControlPage';
 import { useTournament } from '../context/TournamentContext';
 import { useFirebaseAuth } from '../context/FirebaseAuthContext';
 
@@ -107,6 +109,7 @@ export default function EsportsLayout() {
     { to: '/manage-teams', label: 'Team Management', icon: Users },
     { to: '/admin', label: 'Control Room', icon: ShieldCheck },
     { to: '/setup', label: 'Tournament Setup', icon: Settings },
+    { to: '/access', label: 'Access Control', icon: UserCog },
   ];
 
   const intramuralsNavItems = [
@@ -119,7 +122,7 @@ export default function EsportsLayout() {
 
   const isIntramuralsActive = location.pathname.startsWith('/intramurals');
 
-  const isAdminRouteActive = ['/registrations', '/schedule', '/manage-teams', '/admin', '/setup'].some((p) =>
+  const isAdminRouteActive = ['/registrations', '/schedule', '/manage-teams', '/admin', '/setup', '/access'].some((p) =>
     location.pathname.startsWith(p)
   );
 
@@ -483,6 +486,7 @@ export default function EsportsLayout() {
             <Route path="/" element={<LandingPage />} />
             <Route path="/register" element={<RegistrationPage />} />
             <Route path="/registrations" element={requireAdmin(<RegistrationsAdminPage />)} />
+            <Route path="/access" element={requireAdmin(<AccessControlPage />)} />
             <Route path="/setup" element={requireAdmin(<TournamentSetup />)} />
             <Route path="/teams" element={<TeamCompetitionPage />} />
             <Route path="/manage-teams" element={requireAdmin(<TeamManagement />)} />

@@ -20,11 +20,22 @@ service cloud.firestore {
     }
 
     match /organizers/{uid} {
-      // A signed-in user may read only their own organizer document so the
-      // app can tell "not an organizer" apart from "cloud is failing".
-      // Membership itself is still managed manually in the Firebase console.
-      allow read: if request.auth != null && request.auth.uid == uid;
-      allow write: if false;
+      // A signed-in user may read their own organizer document so the app
+      // can tell "not an organizer" apart from "cloud is failing".
+      // Organizers can list and manage membership from the Access Control
+      // dashboard (the UI blocks removing yourself or the last organizer).
+      allow get: if request.auth != null && (request.auth.uid == uid || isOrganizer());
+      allow list: if isOrganizer();
+      allow create, update, delete: if isOrganizer();
+    }
+
+    // Sign-in directory: every account records itself here on login so the
+    // Access Control dashboard can list known users. Only organizers can
+    // read the directory.
+    match /users/{uid} {
+      allow read: if isOrganizer();
+      allow create, update: if request.auth != null && request.auth.uid == uid;
+      allow delete: if false;
     }
   }
 }

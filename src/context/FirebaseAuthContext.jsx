@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { onAuthStateChanged, signInWithEmailAndPassword, signOut } from 'firebase/auth';
 import { firebaseAuth, isFirebaseConfigured } from '../modules/firebase';
+import { upsertUserProfile } from '../modules/accessService';
 
 const FirebaseAuthContext = createContext(null);
 
@@ -16,6 +17,11 @@ export function FirebaseAuthProvider({ children }) {
       (nextUser) => {
         setUser(nextUser);
         setLoading(false);
+        if (nextUser?.uid) {
+          // Register the account in the sign-in directory (Access Control).
+          // Fire-and-forget: a rules hiccup must never break authentication.
+          upsertUserProfile(nextUser.uid, nextUser.email || '').catch(() => {});
+        }
       },
       (error) => {
         console.error('Firebase authentication state failed', error);
