@@ -19,21 +19,8 @@ export const calculatePoints = (
   return { winnerPoints, loserPoints: lossPoints };
 };
 
-export const VALORANT_WIN_POINTS = 3;
-
-export const calculateMatchPoints = (
-  winnerTeamId,
-  loserTeamId,
-  durationSeconds,
-  scoringRules = [],
-  lossPoints = 0,
-  game = 'mlbb'
-) => {
-  if (game === 'valorant') {
-    return { winnerPoints: VALORANT_WIN_POINTS, loserPoints: 0 };
-  }
-  return calculatePoints(winnerTeamId, loserTeamId, durationSeconds, scoringRules, lossPoints);
-};
+/** Calculates points for a match, regardless of game type. */
+export const calculateMatchPoints = () => ({ winnerPoints: 2, loserPoints: 0 });
 
 /** Converts MM:SS to total seconds. Returns NaN if invalid. */
 export const timeToSeconds = (timeStr) => {

@@ -130,7 +130,11 @@ function standingOrPlaceholder(standings, index, group) {
   };
 }
 
-export default function PlayoffBracket({ phase, standingsA = [], standingsB = [] }) {
+// Play-in series length per rulebook (Valorant = BO1, MLBB = BO3).
+const PLAY_IN_FORMAT = { valorant: 'BO1', mlbb: 'BO3' };
+
+export default function PlayoffBracket({ phase, game = 'mlbb', standingsA = [], standingsB = [] }) {
+  const playInFormat = PLAY_IN_FORMAT[game] || 'BO3';
   const a1 = standingOrPlaceholder(standingsA, 0, 'A');
   const a2 = standingOrPlaceholder(standingsA, 1, 'A');
   const a3 = standingOrPlaceholder(standingsA, 2, 'A');
@@ -151,24 +155,24 @@ export default function PlayoffBracket({ phase, standingsA = [], standingsB = []
             <h3 className="text-lg font-black tracking-tight text-white">Play-ins · Last Chance Qualifier</h3>
           </div>
           <p className="mt-2 max-w-2xl text-xs leading-relaxed text-slate-400">
-            In each group, 4th place faces 5th place. Each winner claims one of the final two spots in the 8-team upper bracket.
+            Group A 4th faces Group B 5th, and Group B 4th faces Group A 5th. Each winner claims one of the final two spots in the Lower Bracket.
           </p>
         </header>
 
         <div className="grid gap-4 md:grid-cols-2">
-          <MatchupCard title="Group A Qualifier" detail="BO3 · 4TH VS 5TH">
+            <MatchupCard title="Play-in 1" detail={`${playInFormat} · A4 VS B5`}>
             <SeededTeam team={a4} seed="A4" />
-            <SeededTeam team={a5} seed="A5" />
-          </MatchupCard>
-          <MatchupCard title="Group B Qualifier" detail="BO3 · 4TH VS 5TH">
-            <SeededTeam team={b4} seed="B4" />
             <SeededTeam team={b5} seed="B5" />
+          </MatchupCard>
+          <MatchupCard title="Play-in 2" detail={`${playInFormat} · B4 VS A5`}>
+            <SeededTeam team={b4} seed="B4" />
+            <SeededTeam team={a5} seed="A5" />
           </MatchupCard>
         </div>
 
         <div className="flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-[#45627b] bg-[#111821] px-5 py-5 text-center sm:flex-row sm:gap-3">
           <Trophy className="h-5 w-5 text-[#8eb9dc]" />
-          <p className="text-xs font-bold text-white">Both Play-in winners advance to the Playoffs Upper Bracket</p>
+          <p className="text-xs font-bold text-white">Both Play-in winners advance to the Playoffs Lower Bracket</p>
         </div>
       </div>
     );
