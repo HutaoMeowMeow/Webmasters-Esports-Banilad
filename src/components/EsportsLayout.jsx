@@ -20,6 +20,8 @@ import ControlRoomPage from './ControlRoomPage';
 import TeamDetailPage from './TeamDetailPage';
 import PublicTournamentView from './PublicTournamentView';
 import LeagueStandingsPage from './LeagueStandingsPage';
+import IntramuralsOverview from './IntramuralsOverview';
+import IntramuralsSection from './IntramuralsSection';
 import LandingPage from './LandingPage';
 import PlayerStatsPage from './PlayerStatsPage';
 import TeamCompetitionPage from './TeamCompetitionPage';
@@ -44,16 +46,22 @@ export default function EsportsLayout() {
   const [loginError, setLoginError] = useState('');
   const [adminMenuOpen, setAdminMenuOpen] = useState(false);
   const adminMenuRef = useRef(null);
+  const [intramuralsMenuOpen, setIntramuralsMenuOpen] = useState(false);
+  const intramuralsMenuRef = useRef(null);
   const isAdmin = Boolean(adminUser);
 
-  // Close ADMIN dropdown on outside click / Escape / route change
+  // Close dropdowns on outside click / Escape / route change
   useEffect(() => {
-    if (!adminMenuOpen) return undefined;
+    if (!adminMenuOpen && !intramuralsMenuOpen) return undefined;
     const onPointerDown = (e) => {
       if (adminMenuRef.current && !adminMenuRef.current.contains(e.target)) setAdminMenuOpen(false);
+      if (intramuralsMenuRef.current && !intramuralsMenuRef.current.contains(e.target)) setIntramuralsMenuOpen(false);
     };
     const onKey = (e) => {
-      if (e.key === 'Escape') setAdminMenuOpen(false);
+      if (e.key === 'Escape') {
+        setAdminMenuOpen(false);
+        setIntramuralsMenuOpen(false);
+      }
     };
     document.addEventListener('mousedown', onPointerDown);
     document.addEventListener('keydown', onKey);
@@ -61,10 +69,11 @@ export default function EsportsLayout() {
       document.removeEventListener('mousedown', onPointerDown);
       document.removeEventListener('keydown', onKey);
     };
-  }, [adminMenuOpen]);
+  }, [adminMenuOpen, intramuralsMenuOpen]);
 
   useEffect(() => {
     setAdminMenuOpen(false);
+    setIntramuralsMenuOpen(false);
     setMobileMenuOpen(false);
   }, [location.pathname]);
 
@@ -80,11 +89,21 @@ export default function EsportsLayout() {
   ];
 
   const adminNavItems = [
-    { to: '/schedule', label: 'Schedule', icon: Calendar },
-    { to: '/manage-teams', label: 'Manage Teams', icon: Users },
+    { to: '/schedule', label: 'Schedule Management', icon: Calendar },
+    { to: '/manage-teams', label: 'Team Management', icon: Users },
     { to: '/admin', label: 'Control Room', icon: ShieldCheck },
-    { to: '/setup', label: 'Info', icon: Settings },
+    { to: '/setup', label: 'Tournament Setup', icon: Settings },
   ];
+
+  const intramuralsNavItems = [
+    { to: '/intramurals', label: 'Overview' },
+    { to: '/intramurals/schedule', label: 'Schedule' },
+    { to: '/intramurals/standings', label: 'Standings' },
+    { to: '/intramurals/bracket', label: 'Bracket' },
+    { to: '/intramurals/results', label: 'Results' },
+  ];
+
+  const isIntramuralsActive = location.pathname.startsWith('/intramurals');
 
   const isAdminRouteActive = ['/schedule', '/manage-teams', '/admin', '/setup'].some((p) =>
     location.pathname.startsWith(p)
@@ -191,6 +210,55 @@ export default function EsportsLayout() {
                     </NavLink>
                   );
                 })}
+                {/* INTRAMURALS section dropdown — same site, tournament area */}
+                <div ref={intramuralsMenuRef} className="relative">
+                  <button
+                    type="button"
+                    onClick={() => setIntramuralsMenuOpen((v) => !v)}
+                    aria-expanded={intramuralsMenuOpen}
+                    aria-haspopup="menu"
+                    className={`wm-nav-link flex items-center gap-1 font-body-wm text-sm font-semibold uppercase transition-colors hover:text-white ${
+                      isIntramuralsActive ? 'active' : ''
+                    }`}
+                  >
+                    INTRAMURALS
+                    <ChevronDown className={`h-3.5 w-3.5 transition-transform ${intramuralsMenuOpen ? 'rotate-180' : ''}`} />
+                  </button>
+                  {intramuralsMenuOpen && (
+                    <div
+                      role="menu"
+                      aria-label="Intramurals section"
+                      className="absolute left-1/2 top-[calc(100%+14px)] z-50 w-56 -translate-x-1/2 overflow-hidden rounded-md border border-[rgba(30,99,255,0.35)] bg-[#060b18] shadow-[0_24px_60px_-12px_rgba(0,0,0,0.8)]"
+                    >
+                      <p className="border-b border-white/[0.07] px-4 py-2.5 font-display text-[10px] font-bold tracking-[0.22em] text-[#7fb3ff]">
+                        INTRAMURALS 2026
+                      </p>
+                      <div className="p-1.5">
+                        {intramuralsNavItems.map((sub) => {
+                          const active =
+                            sub.to === '/intramurals'
+                              ? location.pathname === '/intramurals'
+                              : location.pathname === sub.to;
+                          return (
+                            <NavLink
+                              key={sub.to}
+                              to={sub.to}
+                              role="menuitem"
+                              onClick={() => setIntramuralsMenuOpen(false)}
+                              className={`block rounded px-3 py-2 text-[13px] font-semibold transition-colors ${
+                                active
+                                  ? 'bg-[rgba(30,99,255,0.16)] text-white'
+                                  : 'text-slate-300 hover:bg-[rgba(30,99,255,0.12)] hover:text-white'
+                              }`}
+                            >
+                              {sub.label}
+                            </NavLink>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+                </div>
               </nav>
 
               {/* Right Side Utility Controls — [ ADMIN ▾ ] [ JOIN DISCORD ] [ fullscreen ] */}
@@ -324,12 +392,33 @@ export default function EsportsLayout() {
                 })}
               </div>
 
+              {/* Mobile INTRAMURALS section */}
+              <div className="rounded-xl border border-white/10 bg-white/[0.02] p-2">
+                <p className="px-2 py-1.5 font-display text-[10px] font-bold tracking-[0.22em] text-[#7fb3ff]">
+                  INTRAMURALS 2026
+                </p>
+                {intramuralsNavItems.map((sub) => {
+                  const active = sub.to === '/intramurals' ? location.pathname === '/intramurals' : location.pathname === sub.to;
+                  return (
+                    <NavLink
+                      key={sub.to}
+                      to={sub.to}
+                      onClick={() => setMobileMenuOpen(false)}
+                      className={`block rounded-lg px-3 py-2.5 text-xs font-bold transition-all ${
+                        active ? 'bg-[rgba(30,99,255,0.18)] text-white' : 'text-slate-300 hover:bg-slate-800'
+                      }`}
+                    >
+                      {sub.label}
+                    </NavLink>
+                  );
+                })}
+              </div>
+
               {isAdmin && (
                 <div className="rounded-xl border border-[rgba(30,99,255,0.3)] bg-[rgba(30,99,255,0.06)] p-2">
                   <p className="flex items-center gap-2 px-2 py-1.5 font-display text-[10px] font-bold tracking-[0.22em] text-[#7fb3ff]">
                     <ShieldCheck className="h-3.5 w-3.5" /> ADMIN
-                  </p>
-                  {adminNavItems.map((item) => {
+                  </p>                  {adminNavItems.map((item) => {
                     const Icon = item.icon;
                     const active = location.pathname.startsWith(item.to);
                     return (
@@ -383,6 +472,54 @@ export default function EsportsLayout() {
             <Route path="/manage-teams" element={requireAdmin(<TeamManagement />)} />
             <Route path="/schedule" element={requireAdmin(<ScheduleGenerator />)} />
             <Route path="/standings" element={<LeagueStandingsPage />} />
+            {/* INTRAMURALS section — same app/design/auth, tournament-area views */}
+            <Route path="/intramurals" element={<IntramuralsOverview />} />
+            <Route
+              path="/intramurals/schedule"
+              element={
+                <IntramuralsSection
+                  active="/intramurals/schedule"
+                  title={<>INTRAMURALS <span className="wm-hero-title">SCHEDULE</span></>}
+                  eyebrow="Intramurals 2026 · Fixtures"
+                  initialView="MATCHES"
+                />
+              }
+            />
+            <Route
+              path="/intramurals/standings"
+              element={
+                <IntramuralsSection
+                  active="/intramurals/standings"
+                  title={<>INTRAMURALS <span className="wm-hero-title">STANDINGS</span></>}
+                  eyebrow="Intramurals 2026 · Tables"
+                  initialView="STANDINGS"
+                />
+              }
+            />
+            <Route
+              path="/intramurals/bracket"
+              element={
+                <IntramuralsSection
+                  active="/intramurals/bracket"
+                  title={<>INTRAMURALS <span className="wm-hero-title">BRACKET</span></>}
+                  eyebrow="Intramurals 2026 · Playoffs"
+                  initialView="BRACKET"
+                  initialPhase="Playoffs"
+                />
+              }
+            />
+            <Route
+              path="/intramurals/results"
+              element={
+                <IntramuralsSection
+                  active="/intramurals/results"
+                  title={<>INTRAMURALS <span className="wm-hero-title">RESULTS</span></>}
+                  eyebrow="Intramurals 2026 · Verified scores"
+                  initialView="MATCHES"
+                  resultsOnly
+                />
+              }
+            />
             <Route path="/players/:playerId" element={<PlayerStatsPage />} />
             <Route path="/players" element={<PlayerStatsPage />} />
             <Route path="/stats/:playerId" element={<PlayerStatsPage />} />
@@ -430,6 +567,7 @@ export default function EsportsLayout() {
                 <NavLink to="/standings" className="hover:text-white transition-colors">MATCHES</NavLink>
                 <NavLink to="/teams" className="hover:text-white transition-colors">TEAMS</NavLink>
                 <NavLink to="/players" className="hover:text-white transition-colors">PLAYERS</NavLink>
+                <NavLink to="/intramurals" className="hover:text-white transition-colors">INTRAMURALS</NavLink>
                 <button type="button" onClick={() => navigateToLandingSection('faq')} className="hover:text-white transition-colors">FAQ</button>
                 <button type="button" onClick={() => navigateToLandingSection('contact')} className="hover:text-white transition-colors">CONTACT</button>
                 {tournamentYear && <span className="text-slate-600">Season {tournamentYear}</span>}

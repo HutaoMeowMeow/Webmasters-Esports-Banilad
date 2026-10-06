@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CalendarDays, CheckCircle2, ChevronRight, Clock, Crown, Flame, Gamepad2, Moon, Sun, Trophy } from 'lucide-react';
 import { useTournament } from '../context/TournamentContext';
@@ -115,7 +115,7 @@ function FixtureTeam({ team, winner }) {
   );
 }
 
-export default function LeagueStandingsPage() {
+export default function LeagueStandingsPage({ initialView, initialPhase, resultsOnly = false, eyebrow, heading }) {
   const {
     tournament,
     activeGame,
@@ -125,9 +125,16 @@ export default function LeagueStandingsPage() {
     getScheduleForGame,
     getMatchResultsForGame,
   } = useTournament();
-  const [phase, setPhase] = useState('Group Stage');
-  const [view, setView] = useState('OVERVIEW');
+  const [phase, setPhase] = useState(initialPhase || 'Group Stage');
+  const [view, setView] = useState(initialView || 'OVERVIEW');
   const [groupFilter, setGroupFilter] = useState('A');
+  // Sync when mounted via different /intramurals/* section routes
+  useEffect(() => {
+    if (initialView) setView(initialView);
+  }, [initialView]);
+  useEffect(() => {
+    if (initialPhase) setPhase(initialPhase);
+  }, [initialPhase]);
   const [theme, setTheme] = useState(
     () => window.localStorage.getItem(THEME_STORAGE_KEY) === 'light' ? 'light' : 'dark'
   );
@@ -152,9 +159,13 @@ export default function LeagueStandingsPage() {
   );
   const roundIndex = currentRoundIndex >= 0 ? currentRoundIndex : schedule.length - 1;
   const currentMatches = schedule[roundIndex] || [];
-  const currentMatchesForGroup = groupFilter === 'all'
+  const baseMatchesForGroup = groupFilter === 'all'
     ? currentMatches
     : currentMatches.filter((match) => (match.group || 'A') === groupFilter);
+  // RESULTS section: only completed matches with verified winners
+  const currentMatchesForGroup = resultsOnly
+    ? baseMatchesForGroup.filter((match) => results[match.id]?.winnerTeamId)
+    : baseMatchesForGroup;
   const completedMatches = schedule.flat().filter((match) => results[match.id]?.winnerTeamId).length;
   const groupsToShow = groupFilter === 'all' ? ['A', 'B'] : [groupFilter];
   const seasonYear = tournament?.date?.slice(0, 4) || 'Current';
@@ -172,10 +183,14 @@ export default function LeagueStandingsPage() {
         <div className="relative mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-4 px-4 py-5 sm:px-6 lg:px-8">
           <div>
             <p className="flex items-center gap-2 font-display text-[10px] font-bold uppercase tracking-[0.3em] text-[color:var(--wm-cyan)]">
-              <span className="h-px w-7 bg-[color:var(--wm-cyan)]" /> {gameLabel(activeGame)} · Season {seasonYear} · Intramurals
+              <span className="h-px w-7 bg-[color:var(--wm-cyan)]" /> {eyebrow || `${gameLabel(activeGame)} · Season ${seasonYear} · Intramurals`}
             </p>
             <h1 className="mt-1 font-display text-2xl font-black tracking-tight text-white sm:text-3xl">
-              MATCH <span className="wm-hero-title">CENTER</span>
+              {heading || (
+                <>
+                  MATCH <span className="wm-hero-title">CENTER</span>
+                </>
+              )}
             </h1>
           </div>
           <div className="flex flex-wrap items-center gap-3 sm:justify-end">

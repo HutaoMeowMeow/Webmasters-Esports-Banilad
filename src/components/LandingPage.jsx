@@ -379,9 +379,9 @@ export default function LandingPage() {
           </p>
           <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
             {[
-              { to: '/standings', label: 'MATCHES', desc: 'Upcoming and completed games.', icon: Swords },
-              { to: '/standings', label: 'STANDINGS', desc: 'Track team rankings.', icon: Trophy },
-              { to: '/standings', label: 'BRACKET', desc: 'Follow the playoff journey.', icon: Gamepad2 },
+              { to: '/intramurals/schedule', label: 'MATCHES', desc: 'Upcoming and completed games.', icon: Swords },
+              { to: '/intramurals/standings', label: 'STANDINGS', desc: 'Track team rankings.', icon: Trophy },
+              { to: '/intramurals/bracket', label: 'BRACKET', desc: 'Follow the playoff journey.', icon: Gamepad2 },
               { to: '/teams', label: 'TEAMS', desc: 'Explore competing squads.', icon: Users },
               { to: '/players', label: 'PLAYERS', desc: 'Meet the competitors.', icon: Medal },
             ].map((item) => (
@@ -515,6 +515,7 @@ export default function LandingPage() {
             <Link to="/standings" className="hover:text-white">MATCHES</Link>
             <Link to="/teams" className="hover:text-white">TEAMS</Link>
             <Link to="/players" className="hover:text-white">PLAYERS</Link>
+            <Link to="/intramurals" className="hover:text-white">INTRAMURALS</Link>
             <button type="button" onClick={() => scrollToSection('faq')} className="hover:text-white">FAQ</button>
             <button type="button" onClick={() => scrollToSection('contact')} className="hover:text-white">CONTACT</button>
           </nav>
