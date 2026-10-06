@@ -1,5 +1,3 @@
-import { VALORANT_WIN_POINTS } from './scoringEngine.js';
-
 /**
  * Computes standings from match results.
  * Prefers stored pointsA/pointsB from match results; falls back to 3 pts per win.
@@ -70,38 +68,28 @@ export const computeStandings = (teams, schedule, matchResults, game = 'mlbb') =
         teamBStanding.roundDifferential += roundsB - roundsA;
       }
 
-      const hasStoredPoints =
-        Number.isFinite(result.pointsA) || Number.isFinite(result.pointsB);
-      const pointsA =
-        game === 'valorant'
-          ? (winnerTeamId === teamAId ? VALORANT_WIN_POINTS : 0)
-          : hasStoredPoints
-            ? Number(result.pointsA) || 0
-            : winnerTeamId === teamAId
-              ? 3
-              : 0;
-      const pointsB =
-        game === 'valorant'
-          ? (winnerTeamId === teamBId ? VALORANT_WIN_POINTS : 0)
-          : hasStoredPoints
-            ? Number(result.pointsB) || 0
-            : winnerTeamId === teamBId
-              ? 3
-              : 0;
+      // 2 points for a win, 0 for a loss.
+      teamAStanding.points += winnerTeamId === teamAId ? 2 : 0;
+      teamBStanding.points += winnerTeamId === teamBId ? 2 : 0;
 
-      teamAStanding.points += pointsA;
-      teamBStanding.points += pointsB;
+      // Forfeits don't count toward average win time.
+      const hasRealDuration =
+        !result.forfeit && Number.isFinite(durationSeconds) && durationSeconds > 0;
 
       if (winnerTeamId === teamAId) {
         teamAStanding.wins += 1;
         teamBStanding.losses += 1;
-        teamAStanding.totalWinTime += Number(durationSeconds) || 0;
-        teamAStanding.timedWins += 1;
+        if (hasRealDuration) {
+          teamAStanding.totalWinTime += durationSeconds;
+          teamAStanding.timedWins += 1;
+        }
       } else if (winnerTeamId === teamBId) {
         teamBStanding.wins += 1;
         teamAStanding.losses += 1;
-        teamBStanding.totalWinTime += Number(durationSeconds) || 0;
-        teamBStanding.timedWins += 1;
+        if (hasRealDuration) {
+          teamBStanding.totalWinTime += durationSeconds;
+          teamBStanding.timedWins += 1;
+        }
       }
     });
   });

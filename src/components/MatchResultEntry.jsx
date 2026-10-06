@@ -20,8 +20,6 @@ const DURATION_PRESETS = [
   { label: '22:00 (Epic)', seconds: 1320 },
 ];
 
-const DEFAULT_DURATION_SECONDS = 1200; // 20:00 default duration for scoring
-
 const initialPlayerRows = (team, previousRows) => {
   if (Array.isArray(previousRows) && previousRows.length) {
     return previousRows.map((row) => ({ kills: 0, deaths: 0, assists: 0, ...row }));
@@ -94,9 +92,12 @@ export default function MatchResultEntry({ match, existingResult, onClose }) {
   const [objectivesA, setObjectivesA] = useState(existingResult?.objectivesA ?? '');
   const [objectivesB, setObjectivesB] = useState(existingResult?.objectivesB ?? '');
   const [notes, setNotes] = useState(existingResult?.notes || '');
-  const [duration, setDuration] = useState(
-    secondsToTime(existingResult?.durationSeconds ?? DEFAULT_DURATION_SECONDS)
+    const [duration, setDuration] = useState(
+    Number.isFinite(existingResult?.durationSeconds)
+      ? secondsToTime(existingResult.durationSeconds)
+      : ''
   );
+  const [forfeit, setForfeit] = useState(Boolean(existingResult?.forfeit));
   const [error, setError] = useState('');
   const durationSeconds = timeToSeconds(duration);
 
@@ -154,9 +155,31 @@ export default function MatchResultEntry({ match, existingResult, onClose }) {
       return;
     }
 
-    if (!isValorant && !Number.isFinite(durationSeconds)) {
+        if (!forfeit && !isValorant && !(Number.isFinite(durationSeconds) && durationSeconds > 0)) {
       setError('Enter a valid match duration in MM:SS format.');
       return;
+    }
+
+    const winnerIsA = winner === match.teamA?.id;
+    let scoreA = killsA !== '' ? parseInt(killsA, 10) : undefined;
+    let scoreB = killsB !== '' ? parseInt(killsB, 10) : undefined;
+
+    if (isValorant) {
+      if (forfeit) {
+        // A forfeited map is recorded as 13-0.
+        scoreA = winnerIsA ? 13 : 0;
+        scoreB = winnerIsA ? 0 : 13;
+      } else if (scoreA === undefined || scoreB === undefined) {
+        setError('Enter the rounds won by both teams.');
+        return;
+      } else {
+        const winnerScore = winnerIsA ? scoreA : scoreB;
+        const loserScore = winnerIsA ? scoreB : scoreA;
+        if (winnerScore <= loserScore) {
+          setError('The selected winner must have more rounds than the other team.');
+          return;
+        }
+      }
     }
 
     const loserId = winner === match.teamA?.id ? match.teamB?.id : match.teamA?.id;
@@ -171,16 +194,17 @@ export default function MatchResultEntry({ match, existingResult, onClose }) {
 
     const result = {
       winnerTeamId: winner,
-      durationSeconds: Number.isFinite(durationSeconds) ? durationSeconds : undefined,
-      killsA: killsA !== '' ? parseInt(killsA, 10) : undefined,
-      killsB: killsB !== '' ? parseInt(killsB, 10) : undefined,
+        forfeit: forfeit,
+      durationSeconds: !forfeit && Number.isFinite(durationSeconds) ? durationSeconds : undefined,
+      killsA: scoreA,
+      killsB: scoreB,
       objectivesA: objectivesA !== '' ? parseInt(objectivesA, 10) : undefined,
       objectivesB: objectivesB !== '' ? parseInt(objectivesB, 10) : undefined,
       notes: notes.trim(),
       pointsA: winner === match.teamA?.id ? winnerPoints : pointsForLoser,
       pointsB: winner === match.teamB?.id ? winnerPoints : pointsForLoser,
-      roundsA: isValorant && killsA !== '' ? parseInt(killsA, 10) : undefined,
-      roundsB: isValorant && killsB !== '' ? parseInt(killsB, 10) : undefined,
+      roundsA: isValorant ? scoreA : undefined,
+      roundsB: isValorant ? scoreB : undefined,
       playerAKDA,
       playerBKDA,
     };
@@ -337,7 +361,8 @@ export default function MatchResultEntry({ match, existingResult, onClose }) {
               <input
                 type="number"
                 min="0"
-                value={killsA}
+                value={forfeit && isValorant ? (winner === match.teamA?.id ? '13' : '0') : killsA}
+                disabled={forfeit && isValorant}
                 onChange={(e) => setKillsA(e.target.value)}
                 placeholder={isValorant ? 'e.g. 13' : 'e.g. 24'}
                 className="w-full px-4 py-2 rounded-xl bg-slate-950/90 border border-slate-800 text-white font-mono text-sm focus:outline-none focus:border-blue-500"
@@ -351,7 +376,8 @@ export default function MatchResultEntry({ match, existingResult, onClose }) {
               <input
                 type="number"
                 min="0"
-                value={killsB}
+                value={forfeit && isValorant ? (winner === match.teamB?.id ? '13' : '0') : killsB}
+                disabled={forfeit && isValorant}
                 onChange={(e) => setKillsB(e.target.value)}
                 placeholder={isValorant ? 'e.g. 9' : 'e.g. 15'}
                 className="w-full px-4 py-2 rounded-xl bg-slate-950/90 border border-slate-800 text-white font-mono text-sm focus:outline-none focus:border-blue-500"
@@ -393,7 +419,29 @@ export default function MatchResultEntry({ match, existingResult, onClose }) {
             )}
           </div>
 
-          <section className="rounded-2xl border border-slate-800 bg-slate-950/50 p-4 space-y-3">
+          <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-slate-800 bg-slate-950/50 p-4">
+            <input
+              type="checkbox"
+              checked={forfeit}
+              onChange={(e) => {
+                setForfeit(e.target.checked);
+                setError('');
+              }}
+              className="mt-0.5 h-4 w-4 accent-blue-500"
+            />
+            <span>
+              <span className="block text-xs font-bold uppercase tracking-wider text-slate-300">
+                Forfeit
+              </span>
+              <span className="mt-1 block text-[11px] text-slate-500">
+                {isValorant
+                  ? 'The selected winner receives the win and the map is recorded as 13-0.'
+                  : 'The selected winner receives the win. A forfeit has no duration and is excluded from the average win duration tiebreaker.'}
+              </span>
+            </span>
+          </label>
+
+          <section className={`rounded-2xl border border-slate-800 bg-slate-950/50 p-4 space-y-3 ${forfeit ? 'pointer-events-none opacity-40' : ''}`}>
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div>
                 <label
@@ -416,7 +464,8 @@ export default function MatchResultEntry({ match, existingResult, onClose }) {
                   inputMode="numeric"
                   pattern="[0-9]{1,3}:[0-5][0-9]"
                   maxLength={6}
-                  required={!isValorant}
+                  required={!isValorant && !forfeit}
+                  disabled={forfeit}
                   aria-describedby="match-duration-help"
                   value={duration}
                   onChange={(e) => {
