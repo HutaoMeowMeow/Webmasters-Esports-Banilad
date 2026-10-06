@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Routes, Route, NavLink, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import {
   Trophy,
@@ -11,6 +11,7 @@ import {
   Maximize2,
   Minimize2,
   LogOut,
+  ChevronDown,
 } from 'lucide-react';
 import TournamentSetup from './TournamentSetup';
 import TeamManagement from './TeamManagement';
@@ -41,26 +42,53 @@ export default function EsportsLayout() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [focusMode, setFocusMode] = useState(false);
   const [loginError, setLoginError] = useState('');
+  const [adminMenuOpen, setAdminMenuOpen] = useState(false);
+  const adminMenuRef = useRef(null);
   const isAdmin = Boolean(adminUser);
+
+  // Close ADMIN dropdown on outside click / Escape / route change
+  useEffect(() => {
+    if (!adminMenuOpen) return undefined;
+    const onPointerDown = (e) => {
+      if (adminMenuRef.current && !adminMenuRef.current.contains(e.target)) setAdminMenuOpen(false);
+    };
+    const onKey = (e) => {
+      if (e.key === 'Escape') setAdminMenuOpen(false);
+    };
+    document.addEventListener('mousedown', onPointerDown);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onPointerDown);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [adminMenuOpen]);
+
+  useEffect(() => {
+    setAdminMenuOpen(false);
+    setMobileMenuOpen(false);
+  }, [location.pathname]);
 
   const tournamentTitle = tournament?.name || 'WEBMASTERS ESPORTS BANILAD';
   const tournamentYear = tournament?.date?.slice(0, 4);
   const tournamentOrganizer = tournament?.organizer || 'University of Cebu – Banilad';
 
-  const navItems = [
+  const publicNavItems = [
     { to: '/', label: 'HOME', icon: Trophy },
     { to: '/standings', label: 'MATCHES', icon: Trophy },
     { to: '/teams', label: 'TEAMS', icon: Users },
     { to: '/players', label: 'PLAYERS', icon: Users },
+  ];
+
+  const adminNavItems = [
     { to: '/schedule', label: 'Schedule', icon: Calendar },
     { to: '/manage-teams', label: 'Manage Teams', icon: Users },
     { to: '/admin', label: 'Control Room', icon: ShieldCheck },
     { to: '/setup', label: 'Info', icon: Settings },
   ];
 
-  const visibleNavItems = isAdmin
-    ? navItems
-    : navItems.filter((item) => ['/', '/standings', '/teams', '/players'].includes(item.to));
+  const isAdminRouteActive = ['/schedule', '/manage-teams', '/admin', '/setup'].some((p) =>
+    location.pathname.startsWith(p)
+  );
 
   const navigateToLandingSection = (sectionId) => {
     navigate('/', { state: { scrollToSection: sectionId } });
@@ -141,9 +169,9 @@ export default function EsportsLayout() {
                 </NavLink>
               </div>
 
-              {/* Center Navigation Links (Desktop) — WEBMASTERS Underline Style */}
-              <nav className="hidden items-center justify-self-center gap-8 font-body-wm text-sm lg:flex" aria-label="Main navigation">
-                {visibleNavItems.map((item) => {
+              {/* Center Navigation Links (Desktop) — public only, never overlaps */}
+              <nav className="hidden items-center justify-self-center gap-6 font-body-wm text-sm lg:flex xl:gap-8" aria-label="Main navigation">
+                {publicNavItems.map((item) => {
                   const isActive =
                     item.to === '/'
                       ? location.pathname === '/'
@@ -165,23 +193,79 @@ export default function EsportsLayout() {
                 })}
               </nav>
 
-              {/* Right Side Utility Controls */}
-              <div className="hidden items-center justify-self-end gap-3 lg:flex">
+              {/* Right Side Utility Controls — [ ADMIN ▾ ] [ JOIN DISCORD ] [ fullscreen ] */}
+              <div className="hidden items-center justify-self-end gap-2 lg:flex xl:gap-3">
                 {isAdmin && (
-                  <button
-                    type="button"
-                    onClick={handleAdminLogout}
-                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-700 bg-slate-900 text-xs font-bold text-slate-300 transition-colors hover:border-slate-500 hover:text-white"
-                  >
-                    <LogOut className="h-3.5 w-3.5" />
-                    <span>Sign out</span>
-                  </button>
+                  <div ref={adminMenuRef} className="relative">
+                    <button
+                      type="button"
+                      onClick={() => setAdminMenuOpen((v) => !v)}
+                      aria-expanded={adminMenuOpen}
+                      aria-haspopup="menu"
+                      className={`flex items-center gap-1.5 rounded-md border px-3 py-2 font-display text-[11px] font-bold tracking-[0.12em] uppercase transition-colors ${
+                        isAdminRouteActive || adminMenuOpen
+                          ? 'border-[rgba(30,99,255,0.6)] bg-[rgba(30,99,255,0.14)] text-white'
+                          : 'border-slate-700 bg-slate-900/80 text-slate-300 hover:border-slate-500 hover:text-white'
+                      }`}
+                    >
+                      <ShieldCheck className="h-3.5 w-3.5 text-[#7fb3ff]" />
+                      <span>Admin</span>
+                      <ChevronDown className={`h-3.5 w-3.5 transition-transform ${adminMenuOpen ? 'rotate-180' : ''}`} />
+                    </button>
+                    {adminMenuOpen && (
+                      <div
+                        role="menu"
+                        aria-label="Admin panel"
+                        className="absolute right-0 top-[calc(100%+10px)] z-50 w-60 overflow-hidden rounded-md border border-[rgba(30,99,255,0.35)] bg-[#060b18] shadow-[0_24px_60px_-12px_rgba(0,0,0,0.8)]"
+                      >
+                        <p className="flex items-center gap-2 border-b border-white/[0.07] px-4 py-2.5 font-display text-[10px] font-bold tracking-[0.22em] text-[#7fb3ff]">
+                          <ShieldCheck className="h-3.5 w-3.5" /> ADMIN PANEL
+                        </p>
+                        <div className="p-1.5">
+                          {adminNavItems.map((item) => {
+                            const Icon = item.icon;
+                            const active = location.pathname.startsWith(item.to);
+                            return (
+                              <NavLink
+                                key={item.to}
+                                to={item.to}
+                                role="menuitem"
+                                onClick={() => setAdminMenuOpen(false)}
+                                className={`flex items-center gap-2.5 rounded px-3 py-2 text-[13px] font-semibold transition-colors ${
+                                  active
+                                    ? 'bg-[rgba(30,99,255,0.16)] text-white'
+                                    : 'text-slate-300 hover:bg-[rgba(30,99,255,0.12)] hover:text-white'
+                                }`}
+                              >
+                                <Icon className="h-4 w-4 text-[#7fb3ff]" />
+                                <span>{item.label}</span>
+                              </NavLink>
+                            );
+                          })}
+                        </div>
+                        <div className="border-t border-white/[0.07] p-1.5">
+                          <button
+                            type="button"
+                            role="menuitem"
+                            onClick={() => {
+                              setAdminMenuOpen(false);
+                              handleAdminLogout();
+                            }}
+                            className="flex w-full items-center gap-2.5 rounded px-3 py-2 text-[13px] font-semibold text-slate-300 transition-colors hover:bg-rose-500/10 hover:text-white"
+                          >
+                            <LogOut className="h-4 w-4" />
+                            <span>Sign Out</span>
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
                 )}
                 <a
                   href="https://discord.gg/kJvXfFTs8s"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="wm-btn-primary wm-clip font-display text-xs tracking-wide px-5 py-2.5 hover:opacity-95 transition whitespace-nowrap"
+                  className="wm-btn-primary wm-clip font-display text-xs tracking-wide px-4 py-2.5 xl:px-5 hover:opacity-95 transition whitespace-nowrap"
                 >
                   JOIN DISCORD
                 </a>
@@ -214,13 +298,13 @@ export default function EsportsLayout() {
 
           {/* Mobile Navigation Dropdown Drawer */}
           {mobileMenuOpen && (
-            <div className="lg:hidden border-t border-slate-800/80 bg-slate-950/95 backdrop-blur-2xl px-4 py-4 space-y-2 animate-fadeIn">
+            <div className="lg:hidden max-h-[calc(100vh-4rem)] overflow-y-auto border-t border-slate-800/80 bg-slate-950/95 backdrop-blur-2xl px-4 py-4 space-y-3 animate-fadeIn">
               <div className="grid grid-cols-2 gap-2 pt-1">
-                {visibleNavItems.map((item) => {
+                {publicNavItems.map((item) => {
                   const Icon = item.icon;
                   const isActive =
                     item.to === '/'
-                      ? ['/', '/standings', '/public'].includes(location.pathname)
+                      ? location.pathname === '/'
                       : location.pathname.startsWith(item.to);
                   return (
                     <NavLink
@@ -241,13 +325,47 @@ export default function EsportsLayout() {
               </div>
 
               {isAdmin && (
+                <div className="rounded-xl border border-[rgba(30,99,255,0.3)] bg-[rgba(30,99,255,0.06)] p-2">
+                  <p className="flex items-center gap-2 px-2 py-1.5 font-display text-[10px] font-bold tracking-[0.22em] text-[#7fb3ff]">
+                    <ShieldCheck className="h-3.5 w-3.5" /> ADMIN
+                  </p>
+                  {adminNavItems.map((item) => {
+                    const Icon = item.icon;
+                    const active = location.pathname.startsWith(item.to);
+                    return (
+                      <NavLink
+                        key={item.to}
+                        to={item.to}
+                        onClick={() => setMobileMenuOpen(false)}
+                        className={`flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-xs font-bold transition-all ${
+                          active ? 'bg-[rgba(30,99,255,0.18)] text-white' : 'text-slate-300 hover:bg-slate-800'
+                        }`}
+                      >
+                        <Icon className="w-4 h-4" />
+                        <span>{item.label}</span>
+                      </NavLink>
+                    );
+                  })}
+                </div>
+              )}
+
+              <a
+                href="https://discord.gg/kJvXfFTs8s"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex w-full items-center justify-center gap-2 py-2.5 rounded-xl bg-[#1e63ff] text-white text-xs font-bold"
+              >
+                JOIN DISCORD
+              </a>
+
+              {isAdmin && (
                 <button
                   type="button"
                   onClick={handleAdminLogout}
-                  className="w-full mt-2 flex items-center justify-center gap-2 py-2.5 rounded-xl border border-slate-700 bg-slate-900 text-slate-300 text-xs font-bold"
+                  className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl border border-slate-700 bg-slate-900 text-slate-300 text-xs font-bold"
                 >
                   <LogOut className="h-4 w-4" />
-                  <span>Sign out of admin</span>
+                  <span>Sign Out</span>
                 </button>
               )}
             </div>
