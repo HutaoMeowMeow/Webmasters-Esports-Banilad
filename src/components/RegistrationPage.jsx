@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import {
   AlertTriangle,
   BadgeCheck,
+  Camera,
   CheckCircle2,
   ClipboardList,
   Flame,
@@ -12,6 +13,7 @@ import {
   Send,
   Trash2,
   UserPlus,
+  X,
 } from 'lucide-react';
 import { useToast } from './ui/Toast';
 import { gameLabel } from '../modules/games';
@@ -27,8 +29,8 @@ import { submitRegistration } from '../modules/registrationService';
 import { isFirebaseConfigured } from '../modules/firebase';
 import { optimizeImageFile } from '../modules/imageUtils';
 
-const blankStarter = () => ({ name: '', studentNumber: '', ign: '', role: '' });
-const blankSub = () => ({ name: '', studentNumber: '', ign: '', customRole: '' });
+const blankStarter = () => ({ name: '', studentNumber: '', ign: '', role: '', photo: null });
+const blankSub = () => ({ name: '', studentNumber: '', ign: '', customRole: '', photo: null });
 
 const initialOic = {
   fullName: '',
@@ -40,7 +42,7 @@ const initialOic = {
   discordUsername: '',
 };
 
-const initialTeam = { game: 'mlbb', teamName: '', tag: '', logo: null };
+const initialTeam = { game: 'mlbb', teamName: '', tag: '', logo: null, teamPhoto: null };
 
 const ELIGIBILITY_REQUIREMENTS = [
   {
@@ -134,6 +136,17 @@ export default function RegistrationPage() {
     }
   };
 
+  const handleTeamPhotoChange = async (event) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    try {
+      const dataUrl = await optimizeImageFile(file, 960, { square: false });
+      setTeam((prev) => ({ ...prev, teamPhoto: dataUrl }));
+    } catch (error) {
+      toast.error(error.message || 'Could not load that team photo.');
+    }
+  };
+
   const updateStarter = (index, field, value) =>
     setStarters((prev) =>
       prev.map((player, i) => (i === index ? { ...player, [field]: value } : player))
@@ -143,6 +156,17 @@ export default function RegistrationPage() {
     setSubs((prev) =>
       prev.map((player, i) => (i === index ? { ...player, [field]: value } : player))
     );
+
+  const handlePlayerPhotoChange = async (list, index, file) => {
+    if (!file) return;
+    const update = list === 'starter' ? updateStarter : updateSub;
+    try {
+      const dataUrl = await optimizeImageFile(file, 320, { square: true });
+      update(index, 'photo', dataUrl);
+    } catch (error) {
+      toast.error(error.message || 'Could not load that player photo.');
+    }
+  };
 
   const validate = () => {
     const problems = [];
@@ -203,6 +227,7 @@ export default function RegistrationPage() {
         teamName: team.teamName.trim(),
         tag: team.tag.trim().toUpperCase(),
         logo: team.logo || null,
+        teamPhoto: team.teamPhoto || null,
         department: resolvedDepartment,
         oic: {
           fullName: oic.fullName.trim(),
@@ -226,6 +251,7 @@ export default function RegistrationPage() {
             ign: player.ign.trim(),
             role: player.role,
             customRole: '',
+            photo: player.photo || null,
           })),
           ...subs.map((player) => ({
             slot: 'sub',
@@ -234,9 +260,20 @@ export default function RegistrationPage() {
             ign: player.ign.trim(),
             role: 'Sub',
             customRole: player.customRole.trim(),
+            photo: player.photo || null,
           })),
         ],
       };
+
+      // Firestore documents cap at 1 MiB — compressed photos should stay well
+      // under that, but guard so a huge set of images fails with a clear
+      // message instead of a cryptic write error.
+      if (JSON.stringify(payload).length > 900_000) {
+        toast.error('The uploaded images are too large together. Remove a photo or use lighter images, then try again.');
+        setSubmitting(false);
+        return;
+      }
+
       const ref = await submitRegistration(payload);
       setSubmitted({
         id: ref.id,
@@ -592,6 +629,37 @@ export default function RegistrationPage() {
                   </div>
                 )}
               </div>
+
+              <div>
+                <label className={labelClass} htmlFor="team-photo">Team Photo (optional)</label>
+                <input
+                  id="team-photo"
+                  type="file"
+                  accept="image/*"
+                  onChange={handleTeamPhotoChange}
+                  className="w-full text-xs text-slate-400 file:mr-3 file:rounded-xl file:border-0 file:bg-slate-800 file:px-4 file:py-2 file:text-xs file:font-bold file:text-slate-200 hover:file:bg-slate-700"
+                />
+                {team.teamPhoto ? (
+                  <div className="mt-2 flex items-center gap-3">
+                    <img
+                      src={team.teamPhoto}
+                      alt="Team photo preview"
+                      className="h-20 w-32 rounded-xl border border-slate-700 object-cover shadow"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setTeam((prev) => ({ ...prev, teamPhoto: null }))}
+                      className="inline-flex items-center gap-1 text-xs font-bold text-rose-300 hover:text-rose-200"
+                    >
+                      <X className="h-3.5 w-3.5" /> Remove
+                    </button>
+                  </div>
+                ) : (
+                  <p className="mt-1 text-[10px] text-slate-600">
+                    A group shot of the squad — shown on the team page.
+                  </p>
+                )}
+              </div>
             </div>
           </Section>
 
@@ -605,11 +673,50 @@ export default function RegistrationPage() {
               {starters.map((player, index) => (
                 <div
                   key={`starter-${index}`}
-                  className="grid grid-cols-1 gap-3 rounded-lg border border-[#252a31] bg-[#0b0d10] p-3 sm:grid-cols-2 lg:grid-cols-[auto_1fr_1fr_1fr_1fr] lg:items-end"
+                  className="rounded-lg border border-[#252a31] bg-[#0b0d10] p-3"
                 >
-                  <span className="hidden font-display text-xs font-black text-sky-300 lg:mb-3 lg:block">
-                    P{index + 1}
-                  </span>
+                  <div className="mb-3 flex items-center gap-3">
+                    <label
+                      className="block h-12 w-12 shrink-0 cursor-pointer overflow-hidden rounded-lg border border-dashed border-[#39414c] bg-[#11151a] text-slate-600 transition-colors hover:border-sky-500/60"
+                      title="Upload player photo"
+                    >
+                      {player.photo ? (
+                        <img src={player.photo} alt={`Player ${index + 1} portrait`} className="h-full w-full object-cover" />
+                      ) : (
+                        <span className="grid h-full w-full place-items-center">
+                          <Camera className="h-4 w-4" />
+                        </span>
+                      )}
+                      <input
+                        type="file"
+                        accept="image/*"
+                        className="sr-only"
+                        aria-label={`Player ${index + 1} photo`}
+                        onChange={(event) =>
+                          handlePlayerPhotoChange('starter', index, event.target.files?.[0])
+                        }
+                      />
+                    </label>
+                    <div className="min-w-0">
+                      <p className="font-display text-xs font-black text-sky-300">
+                        P{index + 1} · STARTER
+                      </p>
+                      <p className="text-[10px] text-slate-600">
+                        {player.photo ? 'Photo ready — tap to replace' : 'Tap the frame to add a photo (optional)'}
+                      </p>
+                    </div>
+                    {player.photo && (
+                      <button
+                        type="button"
+                        onClick={() => updateStarter(index, 'photo', null)}
+                        title="Remove photo"
+                        className="ml-auto grid h-7 w-7 shrink-0 place-items-center rounded-md text-slate-500 transition hover:bg-rose-500/10 hover:text-rose-300"
+                      >
+                        <X className="h-3.5 w-3.5" />
+                      </button>
+                    )}
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
                   <div>
                     <label className={labelClass} htmlFor={`starter-name-${index}`}>
                       Player {index + 1} — Full Name
@@ -659,17 +766,55 @@ export default function RegistrationPage() {
                       ))}
                     </select>
                   </div>
+                  </div>
                 </div>
               ))}
 
               {subs.map((player, index) => (
                 <div
                   key={`sub-${index}`}
-                  className="grid grid-cols-1 gap-3 rounded-lg border border-amber-500/20 bg-amber-500/[0.04] p-3 sm:grid-cols-2 lg:grid-cols-[auto_1fr_1fr_1fr_1fr_auto] lg:items-end"
+                  className="rounded-lg border border-amber-500/20 bg-amber-500/[0.04] p-3"
                 >
-                  <span className="hidden font-display text-xs font-black text-amber-300 lg:mb-3 lg:block">
-                    S{index + 1}
-                  </span>
+                  <div className="mb-3 flex items-center gap-3">
+                    <label
+                      className="block h-12 w-12 shrink-0 cursor-pointer overflow-hidden rounded-lg border border-dashed border-amber-500/40 bg-[#151310] text-amber-500/60 transition-colors hover:border-amber-400/70"
+                      title="Upload substitute photo"
+                    >
+                      {player.photo ? (
+                        <img src={player.photo} alt={`Substitute ${index + 1} portrait`} className="h-full w-full object-cover" />
+                      ) : (
+                        <span className="grid h-full w-full place-items-center">
+                          <Camera className="h-4 w-4" />
+                        </span>
+                      )}
+                      <input
+                        type="file"
+                        accept="image/*"
+                        className="sr-only"
+                        aria-label={`Substitute ${index + 1} photo`}
+                        onChange={(event) =>
+                          handlePlayerPhotoChange('sub', index, event.target.files?.[0])
+                        }
+                      />
+                    </label>
+                    <div className="min-w-0">
+                      <p className="font-display text-xs font-black text-amber-300">
+                        S{index + 1} · SUBSTITUTE
+                      </p>
+                      <p className="text-[10px] text-slate-600">
+                        {player.photo ? 'Photo ready — tap to replace' : 'Tap the frame to add a photo (optional)'}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setSubs((prev) => prev.filter((_, i) => i !== index))}
+                      title="Remove substitute"
+                      className="ml-auto grid h-8 w-8 shrink-0 place-items-center rounded-md text-slate-500 transition hover:bg-rose-500/10 hover:text-rose-300"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
                   <div>
                     <label className={labelClass} htmlFor={`sub-name-${index}`}>Substitute {index + 1} — Full Name</label>
                     <input
@@ -717,14 +862,7 @@ export default function RegistrationPage() {
                       ))}
                     </select>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => setSubs((prev) => prev.filter((_, i) => i !== index))}
-                    title="Remove substitute"
-                    className="grid h-10 w-10 place-items-center rounded-md text-slate-500 transition hover:bg-rose-500/10 hover:text-rose-300"
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </button>
+                  </div>
                 </div>
               ))}
 

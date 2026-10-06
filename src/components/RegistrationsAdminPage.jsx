@@ -119,33 +119,53 @@ function RegistrationCard({ registration, busy, onApprove, onReject }) {
       </button>
 
       {expanded && (
-        <div className="mt-2 overflow-x-auto rounded-lg border border-[#252a31]">
-          <table className="w-full text-left text-[11px]">
-            <thead>
-              <tr className="border-b border-[#252a31] text-[10px] uppercase tracking-wider text-slate-500">
-                <th className="px-3 py-2">Slot</th>
-                <th className="px-3 py-2">Name</th>
-                <th className="px-3 py-2">UC Student No.</th>
-                <th className="px-3 py-2">IGN</th>
-                <th className="px-3 py-2">Role</th>
-              </tr>
-            </thead>
-            <tbody>
-              {roster.map((player, index) => (
-                <tr key={`${player.studentNumber}-${index}`} className="border-b border-[#1b2027] last:border-0">
-                  <td className="px-3 py-2 font-bold uppercase text-slate-500">
-                    {player.slot === 'sub' ? 'SUB' : `P${starters.indexOf(player) + 1}`}
-                  </td>
-                  <td className="px-3 py-2 text-slate-200">{player.name}</td>
-                  <td className="px-3 py-2 font-mono text-slate-400">{player.studentNumber}</td>
-                  <td className="px-3 py-2 text-sky-300">{player.ign}</td>
-                  <td className="px-3 py-2 text-slate-400">
-                    {player.role === 'Sub' ? player.customRole || 'Sub (flex)' : player.role}
-                  </td>
+        <div className="mt-2 space-y-2">
+          {registration.teamPhoto && (
+            <img
+              src={registration.teamPhoto}
+              alt={`${registration.teamName} squad`}
+              className="h-32 w-full rounded-lg border border-[#252a31] object-cover"
+            />
+          )}
+          <div className="overflow-x-auto rounded-lg border border-[#252a31]">
+            <table className="w-full text-left text-[11px]">
+              <thead>
+                <tr className="border-b border-[#252a31] text-[10px] uppercase tracking-wider text-slate-500">
+                  <th className="px-3 py-2">Slot</th>
+                  <th className="px-3 py-2">Player</th>
+                  <th className="px-3 py-2">UC Student No.</th>
+                  <th className="px-3 py-2">IGN</th>
+                  <th className="px-3 py-2">Role</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {roster.map((player, index) => (
+                  <tr key={`${player.studentNumber}-${index}`} className="border-b border-[#1b2027] last:border-0">
+                    <td className="px-3 py-2 font-bold uppercase text-slate-500">
+                      {player.slot === 'sub' ? 'SUB' : `P${starters.indexOf(player) + 1}`}
+                    </td>
+                    <td className="px-3 py-2 text-slate-200">
+                      <span className="flex items-center gap-2">
+                        {player.photo ? (
+                          <img src={player.photo} alt="" className="h-7 w-7 rounded-full border border-[#39414c] object-cover" />
+                        ) : (
+                          <span className="grid h-7 w-7 place-items-center rounded-full border border-[#39414c] bg-[#1b2027] text-[9px] font-bold text-slate-300">
+                            {player.name?.slice(0, 2).toUpperCase()}
+                          </span>
+                        )}
+                        {player.name}
+                      </span>
+                    </td>
+                    <td className="px-3 py-2 font-mono text-slate-400">{player.studentNumber}</td>
+                    <td className="px-3 py-2 text-sky-300">{player.ign}</td>
+                    <td className="px-3 py-2 text-slate-400">
+                      {player.role === 'Sub' ? player.customRole || 'Sub (flex)' : player.role}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       )}
 
@@ -261,7 +281,7 @@ export default function RegistrationsAdminPage() {
         customRole: player.customRole || '',
         ign: player.ign || '',
         studentNumber: player.studentNumber || '',
-        photo: null,
+        photo: player.photo || null,
         active: true,
       }));
 
@@ -273,6 +293,7 @@ export default function RegistrationsAdminPage() {
         group,
         seed: 0,
         logo: registration.logo || null,
+        photo: registration.teamPhoto || null,
         department: registration.department,
         registrationId: registration.id,
         players,

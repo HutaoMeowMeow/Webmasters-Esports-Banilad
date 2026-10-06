@@ -110,6 +110,14 @@ export default function TeamDetailPage() {
 
       {/* Hero Dossier Banner */}
       <section className="p-6 sm:p-8 rounded-3xl border border-slate-800 bg-gradient-to-r from-blue-950/40 via-slate-900/90 to-indigo-950/40 shadow-2xl backdrop-blur-xl relative overflow-hidden flex flex-col md:flex-row md:items-center justify-between gap-6">
+        {team.photo && (
+          <img
+            src={team.photo}
+            alt=""
+            aria-hidden="true"
+            className="absolute inset-0 h-full w-full object-cover opacity-15"
+          />
+        )}
         <div className="flex items-center gap-5 z-10">
           {team.logo ? (
             <img
