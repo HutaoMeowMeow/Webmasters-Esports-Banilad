@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<robot generator="Robot 7.5 (Python 3.14.2 on win32)" generated="2026-09-24T21:33:15.016770" rpa="false" schemaversion="5">
+<suite id="s1" name="Homepage" source="C:\Users\Earl\Desktop\ML Tournament Calculator\webmasters-esports\tests\robot\homepage.robot">
+<test id="s1-t1" name="Homepage Should Load" line="8">
+<kw name="Open Browser" owner="SeleniumLibrary">
+<msg time="2026-09-24T21:33:15.350289" level="INFO">Opening browser 'chrome' to base url 'http://localhost:3000'.</msg>
+<msg time="2026-09-24T21:33:31.410181" level="INFO">Cannot capture screenshot because no browser is open.</msg>
+<msg time="2026-09-24T21:33:31.410477" level="FAIL">NoSuchDriverException: Message: Unable to obtain driver for chrome; For documentation on this error, please visit: https://www.selenium.dev/documentation/webdriver/troubleshooting/errors/driver_location
+</msg>
+<arg>${URL}</arg>
+<arg>chrome</arg>
+<doc>Opens a new browser instance to the optional ``url``.</doc>
+<status status="FAIL" start="2026-09-24T21:33:15.349669" elapsed="16.088083">NoSuchDriverException: Message: Unable to obtain driver for chrome; For documentation on this error, please visit: https://www.selenium.dev/documentation/webdriver/troubleshooting/errors/driver_location
+</status>
+</kw>
+<kw name="Maximize Browser Window" owner="SeleniumLibrary">
+<doc>Maximizes current browser window.</doc>
+<status status="NOT RUN" start="2026-09-24T21:33:31.438038" elapsed="0.000039"/>
+</kw>
+<kw name="Title Should Contain">
+<arg>Webmasters Esports</arg>
+<status status="NOT RUN" start="2026-09-24T21:33:31.438245" elapsed="0.000024"/>
+</kw>
+<kw name="Close Browser" owner="SeleniumLibrary">
+<doc>Closes the current browser.</doc>
+<status status="NOT RUN" start="2026-09-24T21:33:31.438399" elapsed="0.000020"/>
+</kw>
+<status status="FAIL" start="2026-09-24T21:33:15.348387" elapsed="16.090190">NoSuchDriverException: Message: Unable to obtain driver for chrome; For documentation on this error, please visit: https://www.selenium.dev/documentation/webdriver/troubleshooting/errors/driver_location
+</status>
+</test>
+<status status="FAIL" start="2026-09-24T21:33:15.017912" elapsed="16.421183"/>
+</suite>
+<statistics>
+<total>
+<stat pass="0" fail="1" skip="0">All Tests</stat>
+</total>
+<tag>
+</tag>
+<suite>
+<stat name="Homepage" id="s1" pass="0" fail="1" skip="0">Homepage</stat>
+</suite>
+</statistics>
+<errors>
+</errors>
+</robot>
