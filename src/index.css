@@ -1907,6 +1907,8 @@ img, table { max-width: 100%; }
 /* Body-level guard AFTER layout fixes above; containment lives per-component. */
 html, body { max-width: 100%; overflow-x: clip; }
 .landing-page, .standings-page { overflow-x: clip; }
+/* Hero uses small-viewport height so mobile browser UI never collides content */
+.hero-full { min-height: 96vh; min-height: 100svh; }
 
 @media (max-width: 768px) {
   /* iOS Safari: fixed attachment is ignored/janky — scroll instead */
@@ -1917,6 +1919,7 @@ html, body { max-width: 100%; overflow-x: clip; }
 
 @media (max-width: 640px) {
   /* Hero + section CTAs become full-width stacked touch targets */
+  .cta-stack { max-width: 420px; margin-inline: auto; }
   .cta-stack > * { width: 100%; justify-content: center; min-height: 44px; }
   /* Match Center fixture: TEAM A / VS / TEAM B stacks vertically */
   .fixture-vs { grid-template-columns: minmax(0, 1fr) !important; row-gap: 10px; text-align: center; }

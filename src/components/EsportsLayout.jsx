@@ -26,7 +26,6 @@ import LandingPage from './LandingPage';
 import PlayerStatsPage from './PlayerStatsPage';
 import TeamCompetitionPage from './TeamCompetitionPage';
 import AdminLoginPage from './AdminLoginPage';
-import SocialLinks from './ui/SocialLinks';
 import { useTournament } from '../context/TournamentContext';
 import { useFirebaseAuth } from '../context/FirebaseAuthContext';
 
@@ -564,7 +563,7 @@ export default function EsportsLayout() {
       {!focusMode && location.pathname !== '/' && (
         <footer className="relative z-10 mt-auto border-t border-[rgba(148,163,184,0.16)] bg-[#02040d]/90 backdrop-blur-md">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-            <div className="grid gap-8 md:grid-cols-[1.2fr_1fr_auto]">
+            <div className="grid gap-8 md:grid-cols-[1.2fr_1fr]">
               <div>
                 <p className="font-display text-sm font-black tracking-[0.18em] text-white">WEBMASTERS</p>
                 <p className="font-display text-[11px] font-bold tracking-[0.3em] text-[#7fb3ff]">ESPORTS BANILAD</p>
@@ -582,7 +581,6 @@ export default function EsportsLayout() {
                 <button type="button" onClick={() => navigateToLandingSection('contact')} className="hover:text-white transition-colors">CONTACT</button>
                 {tournamentYear && <span className="text-slate-600">Season {tournamentYear}</span>}
               </nav>
-              <SocialLinks />
             </div>
             {isAdmin && (
               <div className="mt-6 flex flex-wrap gap-4 border-t border-white/5 pt-4 text-[11px] text-slate-500">

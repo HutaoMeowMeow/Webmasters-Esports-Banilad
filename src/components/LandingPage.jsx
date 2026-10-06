@@ -126,7 +126,7 @@ export default function LandingPage() {
   return (
     <div ref={pageRef} className="landing-page bg-[#02040d] text-slate-100">
       {/* 1. HERO — layered championship composition */}
-      <section className="relative flex min-h-[96vh] scroll-mt-24 items-center justify-center overflow-hidden border-b border-[rgba(148,163,184,0.14)]">
+      <section className="hero-full relative flex min-h-[96vh] scroll-mt-24 items-center justify-center overflow-hidden border-b border-[rgba(148,163,184,0.14)]">
         <div className="hero-photo absolute inset-0" aria-hidden="true" />
         <div className="hero-atmosphere absolute inset-0" aria-hidden="true" />
         <div className="hero-diagonals absolute inset-0" aria-hidden="true" />
@@ -145,7 +145,7 @@ export default function LandingPage() {
           <span className="h-px w-10 bg-[rgba(30,99,255,0.5)]" /> UC-BANILAD · SEASON 2026 <span className="h-px w-10 bg-[rgba(30,99,255,0.5)]" />
         </span>
 
-        <div className="relative z-10 mx-auto w-full max-w-6xl px-4 py-20 text-center sm:px-6">
+        <div className="relative z-10 mx-auto w-full max-w-6xl px-4 pb-28 pt-20 text-center sm:px-6 sm:py-20">
           <p data-scroll-reveal className="esports-eyebrow mb-5">
             University of Cebu – Banilad
           </p>
@@ -159,7 +159,7 @@ export default function LandingPage() {
               <span className="absolute -inset-4 -z-10 rounded-full bg-[rgba(30,99,255,0.14)] blur-3xl" aria-hidden="true" />
             </span>
           </div>
-          <h1 data-scroll-reveal className="mx-auto max-w-full break-words font-display text-[12vw] font-black leading-[0.88] tracking-tight sm:break-normal sm:whitespace-nowrap sm:text-7xl md:text-8xl lg:text-[7.5rem]">
+          <h1 data-scroll-reveal className="mx-auto w-full max-w-full whitespace-nowrap text-center font-display text-[clamp(1.75rem,10.5vw,4rem)] font-black leading-[0.88] tracking-tight sm:whitespace-nowrap sm:text-7xl md:text-8xl lg:text-[7.5rem]">
             <span className="wm-hero-title">WEBMASTERS</span>
           </h1>
           <p data-scroll-reveal className="hero-sub mt-3 font-display text-base font-extrabold tracking-[0.32em] text-[#e0e6ed] sm:text-2xl md:text-3xl">
@@ -502,7 +502,7 @@ export default function LandingPage() {
         <span className="giant-word absolute -bottom-8 left-1/2 -translate-x-1/2 whitespace-nowrap text-[26vw] md:text-[13rem]" aria-hidden="true">
           WEBMASTERS
         </span>
-        <div className="relative mx-auto grid max-w-6xl gap-8 px-4 py-12 sm:px-6 md:grid-cols-[1.2fr_1fr_auto] lg:px-8">
+        <div className="relative mx-auto grid max-w-6xl gap-8 px-4 py-12 sm:px-6 md:grid-cols-[1.2fr_1fr] lg:px-8">
           <div>
             <p className="font-display text-base font-black tracking-[0.18em] text-white">WEBMASTERS</p>
             <p className="font-display text-[11px] font-bold tracking-[0.3em] text-[#7fb3ff]">ESPORTS BANILAD</p>
@@ -519,7 +519,6 @@ export default function LandingPage() {
             <button type="button" onClick={() => scrollToSection('faq')} className="hover:text-white">FAQ</button>
             <button type="button" onClick={() => scrollToSection('contact')} className="hover:text-white">CONTACT</button>
           </nav>
-          <SocialLinks />
         </div>
       </footer>
     </div>
