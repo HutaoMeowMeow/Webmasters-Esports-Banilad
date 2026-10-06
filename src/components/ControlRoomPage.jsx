@@ -24,6 +24,34 @@ function TeamLine({ team }) {
   );
 }
 
+function SyncStatusLine({ status, error, onRetry, className = '' }) {
+  const label = {
+    loading: 'Connecting to cloud',
+    saving: 'Saving to cloud',
+    synced: 'Cloud synced',
+    error: 'Cloud sync issue',
+    local: 'Local only',
+  }[status];
+  return (
+    <p
+      role={error ? 'alert' : 'status'}
+      title={error || undefined}
+      className={`${status === 'error' ? 'text-rose-300' : 'text-slate-500'} ${className}`}
+    >
+      {label}{error ? `: ${error}` : ''}
+      {error && (
+        <button
+          type="button"
+          onClick={onRetry}
+          className="ml-2 rounded border border-sky-700/60 px-1.5 py-0.5 align-middle font-bold text-sky-300 transition-colors hover:bg-sky-800/40"
+        >
+          Retry sync
+        </button>
+      )}
+    </p>
+  );
+}
+
 export default function ControlRoomPage() {
   const {
     tournament,
@@ -37,6 +65,7 @@ export default function ControlRoomPage() {
     seedSampleData,
     cloudStatus,
     cloudError,
+    retryCloudSync,
   } = useTournament();
   const toast = useToast();
   const [selectedMatch, setSelectedMatch] = useState(null);
@@ -45,13 +74,6 @@ export default function ControlRoomPage() {
   const [query, setQuery] = useState('');
   const [roundFilter, setRoundFilter] = useState('all');
   const [resultFilter, setResultFilter] = useState('all');
-  const cloudStatusLabel = {
-    loading: 'Connecting to cloud',
-    saving: 'Saving to cloud',
-    synced: 'Cloud synced',
-    error: 'Cloud sync issue',
-    local: 'Local only',
-  }[cloudStatus];
 
   const matches = useMemo(() => schedule.flatMap((round, roundIndex) =>
     round.map((match) => ({ ...match, roundNumber: roundIndex + 1 }))
@@ -87,9 +109,12 @@ export default function ControlRoomPage() {
         <section className="rounded-lg border border-[#252a31] bg-[#101317] p-5 sm:p-7">
           <p className="text-[10px] font-bold uppercase text-sky-300">Admin</p>
           <h1 className="mt-1 text-xl font-extrabold text-slate-100">Control Room</h1>
-          <p role={cloudError ? 'alert' : 'status'} title={cloudError || undefined} className={`mt-2 text-xs ${cloudStatus === 'error' ? 'text-rose-300' : 'text-slate-500'}`}>
-            {cloudStatusLabel}{cloudError ? `: ${cloudError}` : ''}
-          </p>
+          <SyncStatusLine
+            status={cloudStatus}
+            error={cloudError}
+            onRetry={retryCloudSync}
+            className="mt-2 text-xs"
+          />
           <p className="mt-2 text-xs text-slate-500">Set up a tournament or load sample data to get started.</p>
           <div className="mt-4 flex flex-wrap gap-2">
             <button type="button" onClick={() => setShowDemoConfirm(true)} className="inline-flex items-center gap-2 rounded-md bg-sky-800 px-3 py-2 text-xs font-bold text-white hover:bg-sky-700">
@@ -136,9 +161,12 @@ export default function ControlRoomPage() {
           <div>
             <p className="text-[9px] font-bold uppercase text-sky-300">Organizer</p>
             <h1 className="text-base font-extrabold text-slate-100">Control Room</h1>
-            <p role={cloudError ? 'alert' : 'status'} title={cloudError || undefined} className={`text-[9px] ${cloudStatus === 'error' ? 'text-rose-300' : 'text-slate-500'}`}>
-              {cloudStatusLabel}{cloudError ? `: ${cloudError}` : ''}
-            </p>
+            <SyncStatusLine
+              status={cloudStatus}
+              error={cloudError}
+              onRetry={retryCloudSync}
+              className="text-[9px]"
+            />
           </div>
           <span className="hidden border-l border-[#303640] pl-3 text-xs text-slate-500 sm:block">{tournament.name}</span>
         </div>

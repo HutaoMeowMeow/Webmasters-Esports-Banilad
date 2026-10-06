@@ -20,7 +20,11 @@ service cloud.firestore {
     }
 
     match /organizers/{uid} {
-      allow read, write: if false;
+      // A signed-in user may read only their own organizer document so the
+      // app can tell "not an organizer" apart from "cloud is failing".
+      // Membership itself is still managed manually in the Firebase console.
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow write: if false;
     }
   }
 }

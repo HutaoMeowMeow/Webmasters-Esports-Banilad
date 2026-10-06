@@ -1,7 +1,13 @@
 import { createContext, useContext, useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { saveTournament, loadTournament, clearTournament } from '../modules/storageService';
 import { isFirebaseConfigured } from '../modules/firebase';
-import { saveCloudTournament, stableStringify, subscribeToCloudTournament } from '../modules/cloudTournamentService';
+import {
+  describeCloudError,
+  fetchIsOrganizer,
+  saveCloudTournament,
+  stableStringify,
+  subscribeToCloudTournament,
+} from '../modules/cloudTournamentService';
 import { useFirebaseAuth } from './FirebaseAuthContext';
 import { generateGroupStage } from '../modules/roundRobinGenerator';
 import { scheduleTimeSlots } from '../modules/timeScheduler';
@@ -137,7 +143,15 @@ export const TournamentProvider = ({ children }) => {
     isFirebaseConfigured ? 'loading' : 'local'
   );
   const [cloudError, setCloudError] = useState('');
+  const [cloudWritesBlocked, setCloudWritesBlocked] = useState(false);
+  const [syncNonce, setSyncNonce] = useState(0);
   const remoteDataRef = useRef(null);
+  const writesBlockedRef = useRef(false);
+
+  const setWritesBlocked = useCallback((blocked) => {
+    writesBlockedRef.current = blocked;
+    setCloudWritesBlocked(blocked);
+  }, []);
 
   const setActiveGame = useCallback((gameId) => {
     if (isValidGame(gameId)) setActiveGameState(gameId);
@@ -281,21 +295,50 @@ export const TournamentProvider = ({ children }) => {
         remoteDataRef.current = remoteData === null ? null : stableStringify(remoteData);
         if (remoteData !== null) {
           applyLoadedState(remoteData);
-          setCloudStatus('synced');
-        } else {
-          setCloudStatus('local');
         }
-        setCloudError('');
+        // Keep the sticky local-only note when cloud writes are blocked
+        // instead of flipping back to "synced" on every snapshot.
+        if (writesBlockedRef.current) {
+          setCloudStatus('local');
+        } else {
+          setCloudStatus(remoteData !== null ? 'synced' : 'local');
+          setCloudError('');
+        }
         setCloudReady(true);
       },
       (error) => {
         console.error('Could not load tournament from Firestore', error);
-        setCloudError(error.message || 'Could not load tournament data from Firestore.');
+        setCloudError(describeCloudError(error));
         setCloudStatus('error');
         setCloudReady(true);
       }
     );
-  }, [applyLoadedState]);
+  }, [applyLoadedState, syncNonce]);
+
+  // Probe once per signed-in account: if it is not a registered organizer,
+  // stop attempting cloud writes instead of failing on every change.
+  useEffect(() => {
+    if (!isFirebaseConfigured || !user) {
+      setWritesBlocked(false);
+      return undefined;
+    }
+    let cancelled = false;
+    fetchIsOrganizer(user.uid)
+      .then((isOrganizer) => {
+        if (cancelled || isOrganizer !== false) return;
+        setWritesBlocked(true);
+        setCloudStatus('local');
+        setCloudError(
+          'This account is not registered as an organizer, so cloud sync is disabled. Tournament data is stored on this device only.'
+        );
+      })
+      .catch(() => {
+        // Connectivity problems surface through the normal sync path.
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [user, setWritesBlocked]);
 
   useEffect(() => {
     if (!hydrated) return;
@@ -311,6 +354,7 @@ export const TournamentProvider = ({ children }) => {
       !isFirebaseConfigured ||
       !cloudReady ||
       !user ||
+      cloudWritesBlocked ||
       (!persistedState.tournament && !cloudRecordExists)
     ) {
       return undefined;
@@ -333,13 +377,32 @@ export const TournamentProvider = ({ children }) => {
         setCloudError('');
       } catch (error) {
         console.error('Could not save tournament to Firestore', error);
-        setCloudError(error.message || 'Could not save tournament data to Firestore.');
-        setCloudStatus('error');
+        if (error?.code === 'permission-denied') {
+          // Retrying cannot fix permissions — drop to local-only mode with one
+          // clear message instead of erroring on every subsequent change.
+          setWritesBlocked(true);
+          setCloudStatus('local');
+          setCloudError(
+            'Firestore rejected this account for cloud saves (organizer access required). Everything is stored locally on this device.'
+          );
+        } else {
+          setCloudError(describeCloudError(error));
+          setCloudStatus('error');
+        }
       }
     }, 400);
 
     return () => clearTimeout(timeoutId);
-  }, [cloudReady, cloudRecordExists, persistedState, user]);
+  }, [cloudReady, cloudRecordExists, persistedState, user, cloudWritesBlocked, setWritesBlocked]);
+
+  // Manual recovery: re-subscribe and re-attempt any pending cloud save.
+  const retryCloudSync = useCallback(() => {
+    if (!isFirebaseConfigured) return;
+    setWritesBlocked(false);
+    setCloudError('');
+    setCloudStatus('loading');
+    setSyncNonce((nonce) => nonce + 1);
+  }, [setWritesBlocked]);
 
   const updateTournament = (newTournament) => {
     setTournament(newTournament);
@@ -591,6 +654,7 @@ export const TournamentProvider = ({ children }) => {
     getStandingsForGame,
     cloudStatus,
     cloudError,
+    retryCloudSync,
   };
 
   return (
