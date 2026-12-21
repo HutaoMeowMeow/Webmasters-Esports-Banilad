@@ -11,20 +11,14 @@ import {
   XCircle,
 } from 'lucide-react';
 import { useTournament } from '../context/TournamentContext';
-import { useFirebaseAuth } from '../context/FirebaseAuthContext';
+import { useSupabaseAuth } from '../context/SupabaseAuthContext';
 import { useToast } from './ui/Toast';
 import ConfirmModal from './ui/ConfirmModal';
-import { isFirebaseConfigured } from '../modules/firebase';
-import {
-  subscribeToRegistrations,
-  updateRegistrationStatus,
-} from '../modules/registrationService';
+import { isSupabaseReady } from '../lib/supabase';
+import { registrationService, submitRegistration } from '../services/registrationService';
+import { tournamentService } from '../services/tournamentService';
 import { gameShort } from '../modules/games';
 import { MAX_TEAMS_PER_GAME, TEAMS_PER_GROUP } from '../modules/tournamentFormat';
-
-const createPlayerId = () =>
-  globalThis.crypto?.randomUUID?.() ||
-  `player-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
 
 const STATUS_TABS = [
   { id: 'pending', label: 'Pending', icon: Hourglass },
@@ -39,8 +33,9 @@ const STATUS_STYLES = {
 };
 
 const formatSubmittedAt = (createdAt) => {
-  const date = createdAt?.toDate?.();
-  if (!date) return 'just now';
+  if (!createdAt) return 'just now';
+  const date = new Date(createdAt);
+  if (Number.isNaN(date.getTime())) return 'just now';
   return date.toLocaleString('en-PH', {
     month: 'short',
     day: 'numeric',
@@ -51,7 +46,9 @@ const formatSubmittedAt = (createdAt) => {
 
 function RegistrationCard({ registration, busy, onApprove, onReject }) {
   const [expanded, setExpanded] = useState(false);
-  const { oic, roster = [] } = registration;
+  const data = registration.data || {};
+  const oic = data.oic || {};
+  const roster = data.roster || [];
   const starters = roster.filter((player) => player.slot !== 'sub');
   const subs = roster.filter((player) => player.slot === 'sub');
   const statusStyle = STATUS_STYLES[registration.status] || STATUS_STYLES.pending;
@@ -60,29 +57,29 @@ function RegistrationCard({ registration, busy, onApprove, onReject }) {
     <article className="rounded-lg border border-[#252a31] bg-[#101317] p-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
-          {registration.logo ? (
+          {data.logo ? (
             <img
-              src={registration.logo}
+              src={data.logo}
               alt=""
               className="h-12 w-12 shrink-0 rounded-lg border border-[#343a43] object-cover"
             />
           ) : (
             <span className="grid h-12 w-12 shrink-0 place-items-center rounded-lg border border-[#343a43] bg-[#181d23] text-xs font-bold text-slate-300">
-              {registration.tag?.slice(0, 2) || 'TM'}
+              {data.tag?.slice(0, 2) || 'TM'}
             </span>
           )}
           <div className="min-w-0">
             <h3 className="truncate text-sm font-bold text-slate-100">
               {registration.teamName}{' '}
-              <span className="font-mono text-xs text-slate-400">#{registration.tag}</span>
+              <span className="font-mono text-xs text-slate-400">#{data.tag}</span>
             </h3>
             <p className="mt-0.5 truncate text-[11px] text-slate-500">
-              {registration.department} · {gameShort(registration.game)} ·{' '}
-              {starters.length} starters{subs.length ? ` + ${subs.length} subs` : ''}
+              {oic.department || registration.department || 'Unknown department'} ·{' '}
+              {gameShort(registration.game)} · {starters.length} starters
+              {subs.length ? ` + ${subs.length} subs` : ''}
             </p>
             <p className="mt-0.5 text-[10px] text-slate-600">
               Submitted {formatSubmittedAt(registration.createdAt)}
-              {registration.assignedGroup ? ` · Group ${registration.assignedGroup}` : ''}
             </p>
           </div>
         </div>
@@ -97,17 +94,19 @@ function RegistrationCard({ registration, busy, onApprove, onReject }) {
       <div className="mt-3 grid gap-2 rounded-lg border border-[#252a31] bg-[#0b0d10] p-3 text-[11px] text-slate-400 sm:grid-cols-2 lg:grid-cols-3">
         <p className="flex items-center gap-1.5">
           <BadgeCheck className="h-3.5 w-3.5 shrink-0 text-sky-300" />
-          <span className="truncate">{oic?.fullName} · OIC</span>
+          <span className="truncate">{oic.fullName} · OIC</span>
         </p>
         <p className="flex items-center gap-1.5">
           <GraduationCap className="h-3.5 w-3.5 shrink-0 text-sky-300" />
-          <span className="truncate">UC No. {oic?.studentNumber}</span>
+          <span className="truncate">UC No. {oic.studentNumber}</span>
         </p>
         <p className="flex items-center gap-1.5">
           <MessagesSquare className="h-3.5 w-3.5 shrink-0 text-sky-300" />
-          <span className="truncate">discord: {oic?.discordUsername}</span>
+          <span className="truncate">discord: {oic.discordUsername}</span>
         </p>
-        <p className="truncate sm:col-span-2 lg:col-span-3">{oic?.email} · {oic?.contactNumber}</p>
+        <p className="truncate sm:col-span-2 lg:col-span-3">
+          {oic.email} · {oic.contactNumber}
+        </p>
       </div>
 
       <button
@@ -120,9 +119,9 @@ function RegistrationCard({ registration, busy, onApprove, onReject }) {
 
       {expanded && (
         <div className="mt-2 space-y-2">
-          {registration.teamPhoto && (
+          {data.teamPhoto && (
             <img
-              src={registration.teamPhoto}
+              src={data.teamPhoto}
               alt={`${registration.teamName} squad`}
               className="h-32 w-full rounded-lg border border-[#252a31] object-cover"
             />
@@ -194,7 +193,7 @@ function RegistrationCard({ registration, busy, onApprove, onReject }) {
 }
 
 export default function RegistrationsAdminPage() {
-  const { user } = useFirebaseAuth();
+  const { user } = useSupabaseAuth();
   const { addTeam, getTeamsForGame } = useTournament();
   const toast = useToast();
   const [registrations, setRegistrations] = useState(null);
@@ -204,8 +203,8 @@ export default function RegistrationsAdminPage() {
   const [rejectTarget, setRejectTarget] = useState(null);
 
   useEffect(() => {
-    if (!isFirebaseConfigured) return undefined;
-    return subscribeToRegistrations(
+    if (!isSupabaseReady()) return undefined;
+    return registrationService.subscribeToRegistrations(
       (data) => {
         setRegistrations(data);
         setLoadError('');
@@ -247,11 +246,12 @@ export default function RegistrationsAdminPage() {
     }
 
     // One team per department per title.
+    const data = registration.data || {};
     const duplicate = gameTeams.find(
       (team) =>
-        (registration.department && team.department === registration.department) ||
+        (data.oic?.department && team.department === data.oic.department) ||
         team.name === registration.teamName ||
-        team.tag === registration.tag
+        team.tag === data.tag
     );
     if (duplicate) {
       toast.error(`${duplicate.name} (${duplicate.tag}) is already registered for this title.`);
@@ -274,8 +274,7 @@ export default function RegistrationsAdminPage() {
 
     setBusyId(registration.id);
     try {
-      const players = (registration.roster || []).map((player) => ({
-        id: createPlayerId(),
+      const players = (data.roster || []).map((player) => ({
         name: player.name,
         role: player.role || '',
         customRole: player.customRole || '',
@@ -286,21 +285,20 @@ export default function RegistrationsAdminPage() {
       }));
 
       addTeam({
-        id: registration.id,
         name: registration.teamName,
-        tag: registration.tag,
+        tag: data.tag,
         game: registration.game,
         group,
         seed: 0,
-        logo: registration.logo || null,
-        photo: registration.teamPhoto || null,
-        department: registration.department,
+        logo: data.logo || null,
+        photo: data.teamPhoto || null,
+        department: data.oic?.department,
         registrationId: registration.id,
         players,
       });
 
-      await updateRegistrationStatus(registration.id, 'approved', {
-        reviewedBy: user?.uid || '',
+      await registrationService.updateRegistrationStatus(registration.id, 'approved', {
+        reviewedBy: user?.id || null,
         assignedGroup: group,
       });
       toast.success(
@@ -318,8 +316,8 @@ export default function RegistrationsAdminPage() {
     if (!rejectTarget) return;
     setBusyId(rejectTarget.id);
     try {
-      await updateRegistrationStatus(rejectTarget.id, 'rejected', {
-        reviewedBy: user?.uid || '',
+      await registrationService.updateRegistrationStatus(rejectTarget.id, 'rejected', {
+        reviewedBy: user?.id || null,
       });
       toast.success(`${rejectTarget.teamName} marked as rejected.`);
     } catch (error) {
@@ -336,7 +334,7 @@ export default function RegistrationsAdminPage() {
       <ConfirmModal
         isOpen={Boolean(rejectTarget)}
         title="Reject registration?"
-        message={`This marks ${rejectTarget?.teamName} (${rejectTarget?.tag}) as rejected. The OIC will need to submit again with corrected details.`}
+        message={`This marks ${rejectTarget?.teamName} (${rejectTarget?.data?.tag}) as rejected. The OIC will need to submit again with corrected details.`}
         confirmText="Reject registration"
         isDestructive
         onConfirm={handleRejectConfirm}
@@ -367,17 +365,16 @@ export default function RegistrationsAdminPage() {
         </Link>
       </div>
 
-      {!isFirebaseConfigured && (
+      {!isSupabaseReady() && (
         <p className="flex items-center gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-xs font-semibold text-amber-200">
           <AlertTriangle className="h-4 w-4 shrink-0" />
-          Firebase is not configured — registrations cannot load.
+          Supabase is not configured — registrations cannot load.
         </p>
       )}
       {loadError && (
         <p className="flex items-center gap-2 rounded-lg border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-xs font-semibold text-rose-200">
           <AlertTriangle className="h-4 w-4 shrink-0" />
-          {loadError} Make sure the updated firestore.rules (with the registrations collection) are
-          deployed and your account is an organizer.
+          {loadError} Make sure the Supabase migrations are applied and your account is an organizer or admin.
         </p>
       )}
 

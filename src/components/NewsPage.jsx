@@ -42,7 +42,7 @@ export default function NewsPage() {
         {!configured && (
           <p className="mb-5 flex items-start gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-xs font-semibold text-amber-200">
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
-            Firebase is not connected, so published announcements cannot load right now.
+            Supabase is not connected, so published announcements cannot load right now.
           </p>
         )}
         {error && (

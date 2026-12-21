@@ -13,7 +13,7 @@ import {
   UserCog,
   Users,
 } from 'lucide-react';
-import { useFirebaseAuth } from '../../context/FirebaseAuthContext';
+import { useSupabaseAuth } from '../../context/SupabaseAuthContext';
 import { useTournament } from '../../context/TournamentContext';
 
 const ADMIN_NAV_ITEMS = [
@@ -30,7 +30,7 @@ const ADMIN_NAV_ITEMS = [
 ];
 
 export default function AdminLayout({ children }) {
-  const { user } = useFirebaseAuth();
+  const { user } = useSupabaseAuth();
   const { cloudStatus } = useTournament();
 
   return (

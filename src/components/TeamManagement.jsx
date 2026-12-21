@@ -14,6 +14,8 @@ import ConfirmModal from './ui/ConfirmModal';
 import { useToast } from './ui/Toast';
 import TeamRosterManager from './TeamRosterManager';
 import { optimizeImageFile } from '../modules/imageUtils';
+import { storageService } from '../services/storageService';
+import { isSupabaseReady } from '../lib/supabase';
 import { UC_DEPARTMENTS } from '../modules/departments';
 
 const UCB_DEPARTMENT_PRESETS = UC_DEPARTMENTS;
@@ -100,7 +102,7 @@ export default function TeamManagement() {
     if (file) {
       setFormState((prev) => ({ ...prev, logo: file }));
       optimizeImageFile(file, 400, { square: true })
-        .then(setLogoPreview)
+        .then((blob) => setLogoPreview(URL.createObjectURL(blob)))
         .catch((error) => toast.error(error.message || 'Could not load that team image.'));
     } else {
       setFormState((prev) => ({ ...prev, logo: null }));
@@ -158,9 +160,28 @@ export default function TeamManagement() {
       game: game || activeGame,
     };
 
+    const finish = (logoUrl) =>
+      persistTeam({
+        ...teamData,
+        logo: editingTeamId ? existingLogo || logoUrl : logoUrl,
+      });
+
     if (logo) {
       optimizeImageFile(logo, 400, { square: true })
-        .then((logoData) => persistTeam({ ...teamData, logo: logoData }))
+        .then(async (blob) => {
+          if (!isSupabaseReady()) {
+            finish(URL.createObjectURL(blob));
+            return;
+          }
+          const uploaded = await storageService.upload({
+            file: blob,
+            bucket: 'team-logos',
+            path: `teams/${teamData.id}`,
+            replace: Boolean(editingTeamId),
+            oldPath: editingTeamId ? existingLogo || null : null,
+          });
+          finish(uploaded.url);
+        })
         .catch((error) => toast.error(error.message || 'Could not save that team image.'));
       return;
     }

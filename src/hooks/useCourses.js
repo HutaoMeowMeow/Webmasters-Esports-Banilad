@@ -1,23 +1,22 @@
 import { useEffect, useState } from 'react';
-import { isFirebaseConfigured } from '../modules/firebase';
-import { subscribeToCourses } from '../modules/courseService';
+import { courseService } from '../services/courseService';
 
 /**
  * Live courses directory. Returns a loading state, an error message and the
- * list of courses. When Firebase is not configured the list stays empty and
+ * list of courses. When Supabase is not configured the list stays empty and
  * `configured` is false so pages can explain why.
  */
 export function useCourses() {
   const [courses, setCourses] = useState([]);
-  const [loading, setLoading] = useState(isFirebaseConfigured);
+  const [loading, setLoading] = useState(Boolean(import.meta.env.VITE_SUPABASE_URL));
   const [error, setError] = useState('');
 
   useEffect(() => {
-    if (!isFirebaseConfigured) {
+    if (!import.meta.env.VITE_SUPABASE_URL) {
       setLoading(false);
       return undefined;
     }
-    return subscribeToCourses(
+    return courseService.subscribeToCourses(
       (items) => {
         setCourses(items);
         setLoading(false);
@@ -32,5 +31,5 @@ export function useCourses() {
     );
   }, []);
 
-  return { courses, loading, error, configured: isFirebaseConfigured };
+  return { courses, loading, error, configured: Boolean(import.meta.env.VITE_SUPABASE_URL) };
 }

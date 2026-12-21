@@ -10,8 +10,9 @@ import {
   X,
 } from 'lucide-react';
 import { useCourses } from '../../hooks/useCourses';
-import { createCourse, deleteCourse, updateCourse } from '../../modules/courseService';
+import { createCourse, deleteCourse, updateCourse } from '../../services/courseService';
 import { optimizeImageFile } from '../../modules/imageUtils';
+import { storageService } from '../../services/storageService';
 import ConfirmModal from '../ui/ConfirmModal';
 import EmptyState from '../ui/EmptyState';
 import { useToast } from '../ui/Toast';
@@ -27,6 +28,7 @@ export default function CoursesAdminPage() {
   const [uploading, setUploading] = useState(false);
   const [formError, setFormError] = useState('');
   const [deleteTarget, setDeleteTarget] = useState(null);
+  const [oldLogo, setOldLogo] = useState(null);
 
   const startCreate = () => {
     setEditingId(null);
@@ -42,6 +44,7 @@ export default function CoursesAdminPage() {
       description: course.description || '',
       logo: course.logo || '',
     });
+    setOldLogo(course.logo || null);
     setFormError('');
   };
 
@@ -51,7 +54,15 @@ export default function CoursesAdminPage() {
     setFormError('');
     try {
       const dataUrl = await optimizeImageFile(file, 400, { square: true });
-      setForm((prev) => ({ ...prev, logo: dataUrl }));
+      const uploaded = await storageService.upload({
+        file: dataUrl,
+        bucket: 'course-logos',
+        path: `courses/${Date.now()}`,
+        replace: Boolean(editingId),
+        oldPath: oldLogo || null,
+      });
+      setForm((prev) => ({ ...prev, logo: uploaded.url }));
+      setOldLogo(uploaded.path);
     } catch (uploadError) {
       setFormError(uploadError.message || 'Could not process that image.');
     } finally {
@@ -68,7 +79,7 @@ export default function CoursesAdminPage() {
       return;
     }
     if (!configured) {
-      setFormError('Connect Firebase to create or update course records.');
+      setFormError('Connect Supabase to create or update course records.');
       return;
     }
     setSaving(true);
@@ -140,8 +151,8 @@ export default function CoursesAdminPage() {
       {!configured && (
         <p className="flex items-start gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-xs font-semibold text-amber-200">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
-          Firebase is not connected. Course records cannot be saved until the Firebase web app values
-          are added to <code className="rounded bg-black/30 px-1">.env.local</code>.
+          Supabase is not connected. Course records cannot be saved until the Supabase URL and anon key are added to{' '}
+          <code className="rounded bg-black/30 px-1">.env.local</code>.
         </p>
       )}
       {error && (

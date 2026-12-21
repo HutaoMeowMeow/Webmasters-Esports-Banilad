@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
-import { isFirebaseConfigured } from '../modules/firebase';
-import { subscribeToAnnouncements } from '../modules/newsService';
+import { newsService } from '../services/newsService';
 
 /**
  * Live announcements feed.
@@ -9,15 +8,15 @@ import { subscribeToAnnouncements } from '../modules/newsService';
  */
 export function useAnnouncements({ publishedOnly = true } = {}) {
   const [announcements, setAnnouncements] = useState([]);
-  const [loading, setLoading] = useState(isFirebaseConfigured);
+  const [loading, setLoading] = useState(Boolean(import.meta.env.VITE_SUPABASE_URL));
   const [error, setError] = useState('');
 
   useEffect(() => {
-    if (!isFirebaseConfigured) {
+    if (!import.meta.env.VITE_SUPABASE_URL) {
       setLoading(false);
       return undefined;
     }
-    return subscribeToAnnouncements(
+    return newsService.subscribeToAnnouncements(
       (items) => {
         setAnnouncements(items);
         setLoading(false);
@@ -33,5 +32,5 @@ export function useAnnouncements({ publishedOnly = true } = {}) {
     );
   }, [publishedOnly]);
 
-  return { announcements, loading, error, configured: isFirebaseConfigured };
+  return { announcements, loading, error, configured: Boolean(import.meta.env.VITE_SUPABASE_URL) };
 }

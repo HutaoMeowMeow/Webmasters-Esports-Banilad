@@ -56,7 +56,7 @@ export default function CoursesPage() {
         {!configured && (
           <p className="mb-5 flex items-start gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-xs font-semibold text-amber-200">
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
-            Firebase is not connected. Course records cannot be loaded, but departments from locally
+            Supabase is not connected. Course records cannot be loaded, but departments from locally
             registered teams are still shown below.
           </p>
         )}

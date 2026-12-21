@@ -55,7 +55,7 @@ import CoursesAdminPage from './admin/CoursesAdminPage';
 import NewsAdminPage from './admin/NewsAdminPage';
 import MatchManagementPage from './admin/MatchManagementPage';
 import { useTournament } from '../context/TournamentContext';
-import { useFirebaseAuth } from '../context/FirebaseAuthContext';
+import { useSupabaseAuth } from '../context/SupabaseAuthContext';
 import {
   attachGlobalSoundFx,
   isSfxEnabled,
@@ -102,6 +102,11 @@ const isItemActive = (item, pathname) =>
 
 const isGroupActive = (items, pathname) =>
   items.some((item) => isItemActive({ ...item, end: false }, pathname));
+
+// True when both Supabase env values are present at build/runtime. Used only to
+// pick between the config notice and the "checking session" state.
+const isSupabaseConfiguredEnv = () =>
+  Boolean(import.meta.env.VITE_SUPABASE_URL && import.meta.env.VITE_SUPABASE_ANON_KEY);
 
 function NavDropdown({ label, eyebrow, items, open, onToggle, menuRef, onClose, pathname, width = 'w-56' }) {
   const active = isGroupActive(items, pathname);
@@ -161,24 +166,23 @@ export default function EsportsLayout() {
   const {
     user: adminUser,
     loading: authLoading,
-    isFirebaseConfigured,
     isOrganizer,
-    roleLoading,
-    roleError,
     refreshRole,
     signIn,
     signOut,
-  } = useFirebaseAuth();
+    resetPassword,
+  } = useSupabaseAuth();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [focusMode, setFocusMode] = useState(false);
   const [loginError, setLoginError] = useState('');
+  const [resetSent, setResetSent] = useState(false);
   const [openDropdown, setOpenDropdown] = useState(null);
   const adminMenuRef = useRef(null);
   const intramuralsMenuRef = useRef(null);
   const communityMenuRef = useRef(null);
   const infoMenuRef = useRef(null);
-  // Organizer access is granted by an organizers/{uid} allowlist entry, not by
-  // merely having a Firebase Auth account.
+  // Organizer access is granted by a user_roles row, not by merely having a
+  // Supabase Auth account.
   const isAdmin = Boolean(adminUser && isOrganizer);
   const [sfxOn, setSfxOn] = useState(isSfxEnabled);
 
@@ -243,28 +247,48 @@ export default function EsportsLayout() {
     item.end ? location.pathname === item.to : location.pathname.startsWith(item.to)
   );
 
+  // Public pages must never be blanked out by auth bootstrap. The auth provider
+  // resolves within a few seconds, but as a safety net we render the public
+  // chrome immediately unless we are explicitly on an admin route.
+  const showPublicChrome = !authLoading || !adminUser;
+
   const toggleDropdown = (name) =>
     setOpenDropdown((current) => (current === name ? null : name));
+
+  const handlePasswordReset = async (email) => {
+    if (!email) {
+      setLoginError('Enter your organizer email first, then choose “Forgot your password?”.');
+      return;
+    }
+    try {
+      await resetPassword(email);
+      setLoginError('');
+      setResetSent(true);
+    } catch (error) {
+      setLoginError(error.message || 'Could not send the password reset email.');
+    }
+  };
 
   const handleAdminLogin = async (email, password) => {
     setLoginError('');
     try {
       await signIn(email.trim(), password);
-      // The auth provider re-checks organizers/{uid} as soon as the session
-      // lands. Non-organizer accounts are shown a clear access-denied panel
-      // by the /admin route instead of gaining dashboard access.
+      // The auth provider re-reads user_roles as soon as the session lands.
+      // Non-organizer accounts see a clear access-denied panel instead of
+      // dashboard access.
       refreshRole();
       navigate(location.state?.from || '/admin', { replace: true });
     } catch (error) {
       const messages = {
-        'auth/invalid-credential': 'That email or password did not match. Try again.',
-        'auth/invalid-email': 'Enter a valid email address.',
-        'auth/too-many-requests': 'Too many sign-in attempts. Try again later.',
-        'auth/network-request-failed': 'Could not reach Firebase. Check your connection and try again.',
+        'invalid_credentials': 'That email or password did not match. Try again.',
+        'invalid_email': 'Enter a valid email address.',
+        'over_request_rate_limit': 'Too many sign-in attempts. Try again later.',
+        'network_error': 'Could not reach Supabase. Check your connection and try again.',
+        'missing_supabase_config': 'Supabase is not configured. Add the Supabase URL and anon key to .env.local.',
       };
       setLoginError(
         messages[error.code] ||
-          (error.message || 'Sign-in failed. Check your Firebase Authentication setup.')
+          (error.message || 'Sign-in failed. Check your Supabase Authentication configuration.')
       );
     }
   };
@@ -275,7 +299,7 @@ export default function EsportsLayout() {
       setMobileMenuOpen(false);
       navigate('/', { replace: true });
     } catch (error) {
-      console.error('Could not sign out of Firebase', error);
+      console.error('Could not sign out of Supabase', error);
       setLoginError(error.message || 'Could not sign out. Try again.');
     }
   };
@@ -293,7 +317,17 @@ export default function EsportsLayout() {
   };
 
   const adminLoginElement =
-    authLoading || (adminUser && roleLoading) ? (
+    // If Supabase is not configured, show the login form's config notice
+    // immediately instead of an indefinite "Checking organizer session...".
+    !isSupabaseConfiguredEnv() ? (
+      <AdminLoginPage
+        onLogin={handleAdminLogin}
+        onLoginPasswordReset={handlePasswordReset}
+        error={loginError}
+        isConfigured={false}
+        loading={false}
+      />
+    ) : authLoading || (adminUser && roleLoading) ? (
       <div role="status" className="grid min-h-[60vh] place-items-center text-sm text-slate-400">
         Checking organizer session...
       </div>
@@ -342,8 +376,9 @@ export default function EsportsLayout() {
     ) : (
       <AdminLoginPage
         onLogin={handleAdminLogin}
-        error={loginError}
-        isConfigured={isFirebaseConfigured}
+        onLoginPasswordReset={handlePasswordReset}
+        error={loginError || (resetSent ? 'Password reset email sent. Check your inbox.' : '')}
+        isConfigured={isSupabaseConfiguredEnv()}
         loading={authLoading}
       />
     );

@@ -12,14 +12,15 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
-import { useFirebaseAuth } from '../../context/FirebaseAuthContext';
+import { useSupabaseAuth } from '../../context/SupabaseAuthContext';
 import { useAnnouncements } from '../../hooks/useAnnouncements';
 import {
   createAnnouncement,
   deleteAnnouncement,
   updateAnnouncement,
-} from '../../modules/newsService';
+} from '../../services/newsService';
 import { optimizeImageFile } from '../../modules/imageUtils';
+import { storageService } from '../../services/storageService';
 import { announcementDate } from '../ui/AnnouncementCard';
 import ConfirmModal from '../ui/ConfirmModal';
 import EmptyState from '../ui/EmptyState';
@@ -38,9 +39,17 @@ const emptyForm = (author = '') => ({
   featured: false,
 });
 
+const slugifyTitle = (title) =>
+  String(title || '')
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 80) || `announcement-${Date.now()}`;
+
 export default function NewsAdminPage() {
   const { announcements, loading, error, configured } = useAnnouncements({ publishedOnly: false });
-  const { user } = useFirebaseAuth();
+  const { user } = useSupabaseAuth();
   const toast = useToast();
   const defaultAuthor = user?.email || 'Webmasters Esports';
   const [form, setForm] = useState(() => emptyForm(defaultAuthor));
@@ -50,6 +59,7 @@ export default function NewsAdminPage() {
   const [formError, setFormError] = useState('');
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [busyId, setBusyId] = useState(null);
+  const [oldImage, setOldImage] = useState(null);
 
   const startCreate = () => {
     setEditingId(null);
@@ -69,6 +79,7 @@ export default function NewsAdminPage() {
       published: item.published !== false,
       featured: Boolean(item.featured),
     });
+    setOldImage(item.image || null);
     setFormError('');
   };
 
@@ -78,7 +89,15 @@ export default function NewsAdminPage() {
     setFormError('');
     try {
       const dataUrl = await optimizeImageFile(file, 1200, { square: false });
-      setForm((prev) => ({ ...prev, image: dataUrl }));
+      const uploaded = await storageService.upload({
+        file: dataUrl,
+        bucket: 'news-images',
+        path: `announcements/${Date.now()}`,
+        replace: Boolean(editingId),
+        oldPath: oldImage || null,
+      });
+      setForm((prev) => ({ ...prev, image: uploaded.url }));
+      setOldImage(uploaded.path);
     } catch (uploadError) {
       setFormError(uploadError.message || 'Could not process that image.');
     } finally {
@@ -94,18 +113,18 @@ export default function NewsAdminPage() {
       return;
     }
     if (!configured) {
-      setFormError('Connect Firebase to publish announcements.');
+      setFormError('Connect Supabase to publish announcements.');
       return;
     }
     setSaving(true);
     setFormError('');
     const payload = {
       title,
+      slug: slugifyTitle(title),
       category: form.category || 'Announcement',
       excerpt: form.excerpt.trim(),
       body: form.body.trim(),
       image: form.image || '',
-      author: form.author.trim() || defaultAuthor,
       published: Boolean(form.published),
       featured: Boolean(form.featured),
     };
@@ -114,10 +133,11 @@ export default function NewsAdminPage() {
         await updateAnnouncement(editingId, payload);
         toast.success('Announcement updated.');
       } else {
-        await createAnnouncement(payload);
+        await createAnnouncement(payload, user?.id || null);
         toast.success(payload.published ? 'Announcement published.' : 'Draft saved.');
       }
       setEditingId(null);
+      setOldImage(null);
       setForm(emptyForm(defaultAuthor));
     } catch (submitError) {
       setFormError(submitError.message || 'Could not save the announcement.');
@@ -182,8 +202,7 @@ export default function NewsAdminPage() {
       {!configured && (
         <p className="flex items-start gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-xs font-semibold text-amber-200">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
-          Firebase is not connected. Announcements cannot be loaded or published until Firebase is
-          configured.
+          Supabase is not connected. Announcements cannot be loaded or published until the Supabase URL and anon key are added to .env.local.
         </p>
       )}
       {error && (

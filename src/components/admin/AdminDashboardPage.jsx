@@ -14,8 +14,8 @@ import {
 import { useTournament } from '../../context/TournamentContext';
 import { useCourses } from '../../hooks/useCourses';
 import { useAnnouncements } from '../../hooks/useAnnouncements';
-import { isFirebaseConfigured } from '../../modules/firebase';
-import { subscribeToRegistrations } from '../../modules/registrationService';
+import { isSupabaseReady } from '../../lib/supabase';
+import { registrationService } from '../../services/registrationService';
 import {
   MATCH_STATUS_LABELS,
   collectMatches,
@@ -56,8 +56,8 @@ export default function AdminDashboardPage() {
   const [regError, setRegError] = useState('');
 
   useEffect(() => {
-    if (!isFirebaseConfigured) return undefined;
-    return subscribeToRegistrations(
+    if (!isSupabaseReady()) return undefined;
+    return registrationService.subscribeToRegistrations(
       (items) => {
         setRegistrations(items);
         setRegError('');
@@ -124,11 +124,11 @@ export default function AdminDashboardPage() {
         </Link>
       </header>
 
-      {!isFirebaseConfigured && (
+      {!isSupabaseReady() && (
         <p className="flex items-start gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-xs font-semibold text-amber-200">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
-          Firebase is not connected. You are viewing local device data only; courses, news and
-          registrations require Firebase configuration.
+          Supabase is not connected. You are viewing local device data only; courses, news and
+          registrations require a Supabase connection.
         </p>
       )}
       {regError && (

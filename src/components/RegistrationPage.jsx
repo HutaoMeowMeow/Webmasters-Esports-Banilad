@@ -25,9 +25,10 @@ import {
   MAX_SUBSTITUTES,
   STARTERS_PER_TEAM,
 } from '../modules/tournamentFormat';
-import { submitRegistration } from '../modules/registrationService';
-import { isFirebaseConfigured } from '../modules/firebase';
+import { submitRegistration } from '../services/registrationService';
+import { isSupabaseReady } from '../lib/supabase';
 import { optimizeImageFile } from '../modules/imageUtils';
+import { storageService } from '../services/storageService';
 
 const blankStarter = () => ({ name: '', studentNumber: '', ign: '', role: '', photo: null });
 const blankSub = () => ({ name: '', studentNumber: '', ign: '', customRole: '', photo: null });
@@ -129,8 +130,13 @@ export default function RegistrationPage() {
     const file = event.target.files?.[0];
     if (!file) return;
     try {
-      const dataUrl = await optimizeImageFile(file, 400, { square: true });
-      setTeam((prev) => ({ ...prev, logo: dataUrl }));
+      const blob = await optimizeImageFile(file, 400, { square: true });
+      const uploaded = await storageService.upload({
+        file: blob,
+        bucket: 'team-logos',
+        path: `registrations/${Date.now()}`,
+      });
+      setTeam((prev) => ({ ...prev, logo: uploaded.url }));
     } catch (error) {
       toast.error(error.message || 'Could not load that logo.');
     }
@@ -140,8 +146,13 @@ export default function RegistrationPage() {
     const file = event.target.files?.[0];
     if (!file) return;
     try {
-      const dataUrl = await optimizeImageFile(file, 960, { square: false });
-      setTeam((prev) => ({ ...prev, teamPhoto: dataUrl }));
+      const blob = await optimizeImageFile(file, 960, { square: false });
+      const uploaded = await storageService.upload({
+        file: blob,
+        bucket: 'team-logos',
+        path: `registrations/photos/${Date.now()}`,
+      });
+      setTeam((prev) => ({ ...prev, teamPhoto: uploaded.url }));
     } catch (error) {
       toast.error(error.message || 'Could not load that team photo.');
     }
@@ -161,8 +172,13 @@ export default function RegistrationPage() {
     if (!file) return;
     const update = list === 'starter' ? updateStarter : updateSub;
     try {
-      const dataUrl = await optimizeImageFile(file, 320, { square: true });
-      update(index, 'photo', dataUrl);
+      const blob = await optimizeImageFile(file, 320, { square: true });
+      const uploaded = await storageService.upload({
+        file: blob,
+        bucket: 'player-avatars',
+        path: `registrations/${Date.now()}-${index}`,
+      });
+      update(index, 'photo', uploaded.url);
     } catch (error) {
       toast.error(error.message || 'Could not load that player photo.');
     }
@@ -229,6 +245,7 @@ export default function RegistrationPage() {
         logo: team.logo || null,
         teamPhoto: team.teamPhoto || null,
         department: resolvedDepartment,
+        courseId: null,
         oic: {
           fullName: oic.fullName.trim(),
           studentNumber: oic.studentNumber.trim(),
@@ -265,15 +282,7 @@ export default function RegistrationPage() {
         ],
       };
 
-      // Firestore documents cap at 1 MiB — compressed photos should stay well
-      // under that, but guard so a huge set of images fails with a clear
-      // message instead of a cryptic write error.
-      if (JSON.stringify(payload).length > 900_000) {
-        toast.error('The uploaded images are too large together. Remove a photo or use lighter images, then try again.');
-        setSubmitting(false);
-        return;
-      }
-
+      // Images are stored in Supabase Storage, so the registration document stays small.
       const ref = await submitRegistration(payload);
       setSubmitted({
         id: ref.id,
@@ -291,14 +300,16 @@ export default function RegistrationPage() {
     }
   };
 
-  if (!isFirebaseConfigured) {
+  if (!isSupabaseReady()) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-16 text-center animate-fadeIn">
         <AlertTriangle className="mx-auto h-10 w-10 text-amber-300" />
         <h1 className="mt-4 font-display text-xl font-black text-white">REGISTRATION OFFLINE</h1>
         <p className="mx-auto mt-2 max-w-md text-sm text-slate-400">
-          The registration desk is not connected to the tournament database yet. Please contact the
-          organizers in the official Discord server.
+          Supabase is not configured. Add <code className="rounded bg-slate-800 px-1 py-0.5 text-xs">VITE_SUPABASE_URL</code> and{' '}
+          <code className="rounded bg-slate-800 px-1 py-0.5 text-xs">VITE_SUPABASE_ANON_KEY</code> to{' '}
+          <code className="rounded bg-slate-800 px-1 py-0.5 text-xs">.env.local</code> and restart the site.
+          Alternatively, contact the organizers in the official Discord server.
         </p>
         <a
           href={DISCORD_INVITE_URL}

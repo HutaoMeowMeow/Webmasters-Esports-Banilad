@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom';
 import { Archive, Camera, CheckSquare, Pencil, RotateCcw, Trash2, UserPlus, X } from 'lucide-react';
 import { useTournament } from '../context/TournamentContext';
 import { optimizeImageFile } from '../modules/imageUtils';
+import { storageService } from '../services/storageService';
+import { isSupabaseReady } from '../lib/supabase';
 import { PLAYER_ROLES } from '../modules/playerRoles';
 import ConfirmModal from './ui/ConfirmModal';
 
@@ -18,6 +20,7 @@ export default function TeamRosterManager({ team, onClose }) {
   const [customRole, setCustomRole] = useState('');
   const [photo, setPhoto] = useState(null);
   const [removePhoto, setRemovePhoto] = useState(false);
+  const [pendingPhotoPath, setPendingPhotoPath] = useState(null);
   const [error, setError] = useState('');
   const [selectedPlayerIds, setSelectedPlayerIds] = useState([]);
   const [playersToRemove, setPlayersToRemove] = useState([]);
@@ -37,6 +40,7 @@ export default function TeamRosterManager({ team, onClose }) {
     setRole('');
     setCustomRole('');
     setPhoto(null);
+    setPendingPhotoPath(null);
     setRemovePhoto(false);
     setError('');
   };
@@ -45,7 +49,19 @@ export default function TeamRosterManager({ team, onClose }) {
     const file = event.target.files?.[0];
     if (!file) return;
     try {
-      setPhoto(await optimizeImageFile(file, 400, { square: true }));
+      const blob = await optimizeImageFile(file, 400, { square: true });
+      if (isSupabaseReady()) {
+        const uploaded = await storageService.upload({
+          file: blob,
+          bucket: 'player-avatars',
+          path: `teams/${team.id}/${Date.now()}`,
+        });
+        setPhoto(uploaded.url);
+        setPendingPhotoPath(uploaded.path);
+      } else {
+        setPhoto(URL.createObjectURL(blob));
+        setPendingPhotoPath(null);
+      }
       setRemovePhoto(false);
       setError('');
     } catch (uploadError) {
@@ -89,6 +105,10 @@ export default function TeamRosterManager({ team, onClose }) {
         active: true,
       }];
     saveRoster(nextPlayers);
+    if (pendingPhotoPath) {
+      storageService.remove(pendingPhotoPath, 'player-avatars').catch(() => {});
+    }
+    setPendingPhotoPath(null);
     resetDraft();
   };
 

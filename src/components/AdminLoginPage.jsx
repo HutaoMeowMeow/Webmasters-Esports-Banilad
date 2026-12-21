@@ -62,15 +62,23 @@ export default function AdminLoginPage({ onLogin, error, isConfigured, loading }
 
           {!isConfigured && (
             <p role="status" className="text-sm text-amber-200">
-              Firebase is not connected yet. Copy the values from your Firebase web app into
-              <code className="mx-1 rounded bg-slate-800 px-1.5 py-0.5 text-xs">.env.local</code>
-              and restart the site.
+              Supabase is not connected yet. Add <code className="mx-1 rounded bg-slate-800 px-1.5 py-0.5 text-xs">VITE_SUPABASE_URL</code> and{' '}
+              <code className="rounded bg-slate-800 px-1.5 py-0.5 text-xs">VITE_SUPABASE_ANON_KEY</code>{' '}
+              to <code className="rounded bg-slate-800 px-1.5 py-0.5 text-xs">.env.local</code> and restart the site.
             </p>
           )}
 
           {error && (
             <p role="alert" className="text-sm text-rose-300">{error}</p>
           )}
+
+          <button
+            type="button"
+            onClick={() => onLoginPasswordReset && onLoginPasswordReset(email)}
+            className="text-xs font-semibold text-sky-300 hover:text-sky-200"
+          >
+            Forgot your password?
+          </button>
 
           <button
             type="submit"
@@ -82,7 +90,7 @@ export default function AdminLoginPage({ onLogin, error, isConfigured, loading }
           </button>
 
           <p className="text-center text-[11px] leading-relaxed text-slate-500">
-            Organizer accounts are created in Firebase Console. Public sign-up is not available.
+            Organizer accounts are created in the Supabase dashboard (Authentication → Users). Public sign-up is not available.
           </p>
         </form>
       </section>

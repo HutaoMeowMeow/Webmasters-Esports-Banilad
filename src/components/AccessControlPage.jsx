@@ -7,16 +7,16 @@ import {
   ShieldCheck,
   UserCog,
 } from 'lucide-react';
-import { useFirebaseAuth } from '../context/FirebaseAuthContext';
+import { useSupabaseAuth } from '../context/SupabaseAuthContext';
 import { useToast } from './ui/Toast';
 import ConfirmModal from './ui/ConfirmModal';
-import { isFirebaseConfigured } from '../modules/firebase';
+import { isSupabaseReady } from '../lib/supabase';
 import {
   grantOrganizer,
   revokeOrganizer,
   subscribeToDirectory,
   subscribeToOrganizers,
-} from '../modules/accessService';
+} from '../services/accessService';
 
 const formatLastSeen = (timestamp) => {
   const date = timestamp?.toDate?.();
@@ -52,7 +52,7 @@ function OrganizerSwitch({ checked, disabled, busy, onToggle, label }) {
 }
 
 export default function AccessControlPage() {
-  const { user } = useFirebaseAuth();
+  const { user } = useSupabaseAuth();
   const toast = useToast();
   const [directory, setDirectory] = useState(null);
   const [organizers, setOrganizers] = useState(null);
@@ -61,7 +61,7 @@ export default function AccessControlPage() {
   const [revokeTarget, setRevokeTarget] = useState(null);
 
   useEffect(() => {
-    if (!isFirebaseConfigured) return undefined;
+    if (!isSupabaseReady()) return undefined;
     const onError = (error) => {
       console.error('Access Control feed failed', error);
       setLoadError(error.message || 'Could not load access data.');
@@ -101,14 +101,14 @@ export default function AccessControlPage() {
   const organizerCount = organizers?.length || 0;
 
   const handleToggle = (account) => {
-    if (account.uid === user?.uid) return;
+    if (account.uid === user?.id) return;
     if (account.organizer) {
       if (organizerCount <= 1) return;
       setRevokeTarget(account);
       return;
     }
     setBusyId(account.uid);
-    grantOrganizer(account.uid, account.email)
+    grantOrganizer(account.uid)
       .then(() => toast.success(`${account.email || account.uid} is now an organizer.`))
       .catch((error) => {
         console.error('Could not grant organizer', error);
@@ -174,7 +174,7 @@ export default function AccessControlPage() {
         <p className="flex items-center gap-2 rounded-lg border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-xs font-semibold text-rose-200">
           <AlertTriangle className="h-4 w-4 shrink-0" />
           {loadError} This dashboard requires organizer access — sign in with an organizer
-          account, and make sure the latest firestore.rules are deployed.
+          account, and make sure the latest Supabase migrations are applied.
         </p>
       )}
 
@@ -196,7 +196,7 @@ export default function AccessControlPage() {
             </p>
           ) : (
             accounts.map((account) => {
-              const isSelf = account.uid === user?.uid;
+              const isSelf = account.uid === user?.id;
               const isLastOrganizer = account.organizer && organizerCount <= 1;
               const locked = isSelf || isLastOrganizer;
               return (
@@ -252,7 +252,7 @@ export default function AccessControlPage() {
           <KeyRound className="h-3.5 w-3.5 text-sky-300" /> How access works
         </p>
         <ul className="mt-2 list-inside list-disc space-y-1">
-          <li>New staff must first have a Firebase Authentication account, then sign in to the admin area once — they appear in this list automatically.</li>
+          <li>New staff must first have a Supabase Authentication account, then sign in to the admin area once — they appear in this list automatically.</li>
           <li>Flick the switch to grant or revoke organizer access. Changes apply on their next action or sign-in.</li>
           <li>You cannot remove yourself or the last remaining organizer, so you can never lock everyone out.</li>
         </ul>
