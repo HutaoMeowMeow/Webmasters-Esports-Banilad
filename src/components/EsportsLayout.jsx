@@ -404,9 +404,9 @@ export default function EsportsLayout() {
       {!focusMode && (
         <header className="fixed inset-x-0 top-0 z-40 w-full border-b border-[rgba(77,205,255,0.22)] bg-[rgba(5,8,20,0.9)] shadow-lg shadow-black/20 backdrop-blur-[18px]">
           <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8">
-            <div className="grid h-16 md:h-20 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3">
+            <div className="flex h-16 md:h-20 items-center gap-[8px] 2xl:gap-[12px]">
               {/* Brand Logo & Event Badge */}
-              <div className="flex min-w-0 items-center gap-3.5">
+              <div className="flex min-w-0 shrink-0 items-center gap-3.5">
                 <NavLink
                   to="/"
                   className="flex min-w-0 items-center gap-2 sm:gap-3 shrink-0 group transition-transform active:scale-[0.98]"
@@ -429,7 +429,7 @@ export default function EsportsLayout() {
 
               {/* Center Navigation Links (Desktop) */}
               <nav
-                className="hidden items-center justify-self-center gap-4 font-body-wm xl:flex 2xl:gap-6"
+                className="hidden items-center justify-center gap-[12px] font-body-wm xl:flex xl:flex-1 2xl:gap-[16px]"
                 aria-label="Main navigation"
               >
                 {publicNavItems.slice(0, 5).map((item) => {
@@ -493,7 +493,7 @@ export default function EsportsLayout() {
               </nav>
 
               {/* Right Side Utility Controls */}
-              <div className="hidden items-center justify-self-end gap-2 xl:flex">
+              <div className="hidden shrink-0 items-center gap-[8px] xl:flex">
                 {isAdmin && (
                   <div ref={adminMenuRef} className="relative">
                     <button
@@ -501,16 +501,16 @@ export default function EsportsLayout() {
                       onClick={() => toggleDropdown('admin')}
                       aria-expanded={openDropdown === 'admin'}
                       aria-haspopup="menu"
-                      className={`flex items-center gap-1.5 whitespace-nowrap rounded-md border px-3 py-2 font-display text-[11px] font-bold tracking-[0.12em] uppercase transition-colors ${
+                      className={`inline-flex shrink-0 items-center justify-center gap-[8px] whitespace-nowrap rounded-md border px-[12px] py-[8px] font-display text-[11px] font-bold leading-none tracking-[0.12em] uppercase transition-colors ${
                         isAdminRoute || openDropdown === 'admin'
                           ? 'border-[rgba(30,99,255,0.6)] bg-[rgba(30,99,255,0.14)] text-white'
                           : 'border-slate-700 bg-slate-900/80 text-slate-300 hover:border-slate-500 hover:text-white'
                       }`}
                     >
-                      <ShieldCheck className="h-3.5 w-3.5 text-[#7fb3ff]" />
-                      <span>Admin</span>
+                      <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[#7fb3ff]" />
+                      <span className="leading-none">Admin</span>
                       <ChevronDown
-                        className={`h-3.5 w-3.5 transition-transform ${openDropdown === 'admin' ? 'rotate-180' : ''}`}
+                        className={`h-3.5 w-3.5 shrink-0 transition-transform ${openDropdown === 'admin' ? 'rotate-180' : ''}`}
                       />
                     </button>
                     {openDropdown === 'admin' && (
@@ -601,7 +601,7 @@ export default function EsportsLayout() {
               </div>
 
               {/* Mobile / tablet menu button */}
-              <div className="flex items-center justify-self-end gap-2 xl:hidden">
+              <div className="ml-auto flex items-center gap-2 xl:hidden">
                 <button
                   type="button"
                   onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
