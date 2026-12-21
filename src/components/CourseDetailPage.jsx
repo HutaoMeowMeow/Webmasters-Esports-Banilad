@@ -143,8 +143,8 @@ export default function CourseDetailPage() {
               icon={Shield}
               heading="NO TEAMS YET"
               description="This course has no registered squad for the current intramurals."
-              actionTo="/register"
-              actionLabel="REGISTER TEAM"
+              actionTo="/teams"
+              actionLabel="EXPLORE TEAMS"
             />
           )}
         </section>
@@ -162,7 +162,7 @@ export default function CourseDetailPage() {
                 {players.map((player) => (
                   <li key={`${player.team.id}-${player.id}`}>
                     <Link
-                      to={`/players/${player.id}`}
+                      to={`/teams/${player.id}`}
                       className="flex items-center gap-2 rounded-md px-2 py-2 transition hover:bg-white/[0.04]"
                     >
                       {player.photo ? (

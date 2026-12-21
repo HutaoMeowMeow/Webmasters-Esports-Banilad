@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef } from 'react';
-import { ArrowUpRight, CalendarDays, ChevronDown, ChevronRight, ClipboardList, Crown, Flag, Gamepad2, Megaphone, Medal, Newspaper, Swords, Trophy, Users } from 'lucide-react';
+import { ArrowUpRight, CalendarDays, ChevronDown, ChevronRight, Crown, Flag, Gamepad2, Handshake, Megaphone, Newspaper, Swords, Trophy, Users } from 'lucide-react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useTournament } from '../context/TournamentContext';
 import { useAnnouncements } from '../hooks/useAnnouncements';
@@ -226,10 +226,10 @@ export default function LandingPage() {
           </p>
           <div data-scroll-reveal className="cta-stack mt-8 flex flex-wrap justify-center gap-3">
             <Link
-              to="/register"
+              to="/teams"
               className="esports-btn inline-flex items-center gap-2 bg-[#1e63ff] px-7 py-3.5 text-white shadow-[0_10px_36px_-10px_rgba(30,99,255,0.7)] hover:bg-[#1d4ed8]"
             >
-              <ClipboardList className="h-4 w-4" /> REGISTER TEAM
+              <Users className="h-4 w-4" /> EXPLORE TEAMS
             </Link>
             <Link
               to="/teams"
@@ -609,10 +609,10 @@ export default function LandingPage() {
                 </p>
               </div>
               <Link
-                to="/register"
+                to="/teams"
                 className="esports-btn inline-flex shrink-0 items-center gap-2 border border-[rgba(30,99,255,0.5)] bg-[rgba(30,99,255,0.1)] px-5 py-2.5 text-white hover:bg-[rgba(30,99,255,0.2)]"
               >
-                REGISTER TEAM <ChevronRight className="h-4 w-4" />
+                VIEW TEAMS <ChevronRight className="h-4 w-4" />
               </Link>
             </div>
           )}
@@ -638,7 +638,7 @@ export default function LandingPage() {
               { to: '/intramurals/standings', label: 'STANDINGS', desc: 'Track team rankings.', icon: Trophy },
               { to: '/intramurals/bracket', label: 'BRACKET', desc: 'Follow the playoff journey.', icon: Gamepad2 },
               { to: '/teams', label: 'TEAMS', desc: 'Explore competing squads.', icon: Users },
-              { to: '/players', label: 'PLAYERS', desc: 'Meet the competitors.', icon: Medal },
+              { to: '/sponsors', label: 'SPONSORS', desc: 'Meet our official partners.', icon: Handshake },
             ].map((item) => (
               <Link key={item.label} to={item.to} data-scroll-reveal className="esports-card group p-4">
                 <item.icon className="h-5 w-5 text-[#7fb3ff] transition group-hover:scale-110" />
@@ -823,9 +823,9 @@ export default function LandingPage() {
             <Link to="/" className="hover:text-white">HOME</Link>
             <Link to="/standings" className="hover:text-white">MATCHES</Link>
             <Link to="/teams" className="hover:text-white">TEAMS</Link>
-            <Link to="/players" className="hover:text-white">PLAYERS</Link>
             <Link to="/intramurals" className="hover:text-white">INTRAMURALS</Link>
             <Link to="/courses" className="hover:text-white">COURSES</Link>
+            <Link to="/sponsors" className="hover:text-white">SPONSORS</Link>
             <Link to="/news" className="hover:text-white">NEWS</Link>
             <Link to="/rules" className="hover:text-white">RULES</Link>
             <Link to="/about" className="hover:text-white">ABOUT</Link>

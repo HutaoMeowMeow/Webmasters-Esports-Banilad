@@ -163,7 +163,7 @@ export default function TeamCompetitionPage() {
                           {activePlayers.map((player) => (
                             <li key={player.id}>
                               <Link
-                                to={`/players/${player.id}`}
+                                to={`/player/${player.id}`}
                                 className="flex min-w-0 items-center gap-2 rounded-md px-1 py-1 transition hover:bg-white/[0.05]"
                               >
                                 {player.photo ? (

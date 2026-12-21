@@ -33,7 +33,7 @@ export default function AboutPage() {
         description="The official esports organization of University of Cebu – Banilad. We bring students together through competitive gaming, teamwork, school spirit and esports."
         actions={
           <>
-            <HeroAction to="/register">REGISTER A TEAM</HeroAction>
+            <HeroAction to="/teams">EXPLORE TEAMS</HeroAction>
             <HeroAction to="/standings" variant="ghost">
               MATCH CENTER
             </HeroAction>
@@ -144,15 +144,15 @@ export default function AboutPage() {
             <p className="esports-eyebrow">University of Cebu – Banilad</p>
             <h2 className="esports-h2 mt-1 text-lg sm:text-xl">READY TO REPRESENT YOUR COURSE?</h2>
             <p className="mt-1 text-xs text-slate-400">
-              Register your squad or follow official channels for announcements and fixtures.
+              Explore the official rosters and follow the intramurals channels for announcements and fixtures.
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
             <Link
-              to="/register"
+              to="/teams"
               className="esports-btn inline-flex items-center gap-2 bg-[#1e63ff] px-5 py-2.5 text-white hover:bg-[#1d4ed8]"
             >
-              REGISTER <ArrowRight className="h-4 w-4" />
+              EXPLORE TEAMS <ArrowRight className="h-4 w-4" />
             </Link>
             <a
               href={SOCIAL_URLS.discord}

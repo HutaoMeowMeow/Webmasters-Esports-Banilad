@@ -150,7 +150,7 @@ export default function AdminDashboardPage() {
           label="Active players"
           value={totalPlayers}
           hint="Across every registered roster"
-          to="/players"
+          to="/teams"
         />
         <StatTile
           icon={GraduationCap}
@@ -232,6 +232,9 @@ export default function AdminDashboardPage() {
             </Link>
             <Link to="/admin/courses" className="rounded-md border border-white/[0.08] bg-white/[0.02] px-3 py-2.5 text-[10px] font-bold uppercase tracking-wider text-slate-300 hover:border-[#1e63ff] hover:text-white">
               Edit courses
+            </Link>
+            <Link to="/admin/sponsors" className="rounded-md border border-white/[0.08] bg-white/[0.02] px-3 py-2.5 text-[10px] font-bold uppercase tracking-wider text-slate-300 hover:border-[#1e63ff] hover:text-white">
+              Manage sponsors
             </Link>
             <Link to="/schedule" className="rounded-md border border-white/[0.08] bg-white/[0.02] px-3 py-2.5 text-[10px] font-bold uppercase tracking-wider text-slate-300 hover:border-[#1e63ff] hover:text-white">
               Generate schedule

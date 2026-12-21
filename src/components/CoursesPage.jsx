@@ -178,11 +178,11 @@ export default function CoursesPage() {
           <span className="inline-flex items-center gap-1.5">
             <Users className="h-3.5 w-3.5 text-[#7fb3ff]" /> Course participation updates live
           </span>
-          <Link to="/players" className="hover:text-white">
-            Browse all players
+          <Link to="/teams" className="hover:text-white">
+            Browse all teams
           </Link>
-          <Link to="/register" className="hover:text-white">
-            Register a team
+          <Link to="/teams" className="hover:text-white">
+            Join a team
           </Link>
         </div>
       </div>

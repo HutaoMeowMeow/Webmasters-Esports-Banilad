@@ -15,8 +15,8 @@ const REASONS = [
   {
     icon: ClipboardCheck,
     title: 'Registration questions',
-    desc: 'Before submitting, review the Register page and FAQ. For roster corrections after submission, message organizers on Discord with your team name and course.',
-    action: { to: '/register', label: 'Registration form' },
+    desc: 'For team registration details and roster corrections, review the Teams page and FAQ, then message organizers on Discord with your team name and course.',
+    action: { to: '/teams', label: 'Teams and rosters' },
   },
   {
     icon: ShieldAlert,
@@ -27,8 +27,8 @@ const REASONS = [
   {
     icon: ThumbsUp,
     title: 'Volunteering',
-    desc: 'Students who want to help run match days can apply for marshal, scorekeeper, broadcast or moderation roles.',
-    action: { to: '/volunteers', label: 'Volunteer roles' },
+    desc: 'Student opportunities to support the intramurals are published by the organizing team.',
+    action: { to: '/contact', label: 'Contact the organizers' },
   },
   {
     icon: Handshake,

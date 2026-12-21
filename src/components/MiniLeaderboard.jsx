@@ -71,7 +71,7 @@ export default function MiniLeaderboard({ players = null }) {
             <ol className="divide-y divide-white/[0.06] px-3">
               {topPlayers.map((player, index) => (
                 <li key={player.id}>
-                  <Link to={`/players/${player.id}`} className="flex items-center gap-2.5 py-2.5 hover:bg-white/[0.035]">
+                  <Link to={`/teams/${player.id}`} className="flex items-center gap-2.5 py-2.5 hover:bg-white/[0.035]">
                     <span className={`grid h-6 w-6 shrink-0 place-items-center rounded-md border text-[9px] font-black ${
                       index === 0
                         ? 'border-amber-400/30 bg-amber-400/10 text-amber-300'
@@ -139,7 +139,7 @@ export default function MiniLeaderboard({ players = null }) {
         )}
 
         <Link
-          to={isPlayerLeaderboard ? '/players' : '/standings'}
+          to={isPlayerLeaderboard ? '/teams' : '/standings'}
           className="m-3 flex items-center justify-between rounded-md border border-white/10 bg-black/20 px-3 py-2 text-[9px] font-bold uppercase tracking-wider text-slate-400 transition hover:border-sky-400/30 hover:text-white"
         >
           {isPlayerLeaderboard ? 'All players' : 'Full standings'} <span aria-hidden="true">→</span>

@@ -6,6 +6,7 @@ import {
   ChevronDown,
   ClipboardList,
   GraduationCap,
+  Handshake,
   LayoutDashboard,
   LogOut,
   Maximize2,
@@ -33,10 +34,8 @@ import LeagueStandingsPage from './LeagueStandingsPage';
 import IntramuralsOverview from './IntramuralsOverview';
 import IntramuralsSection from './IntramuralsSection';
 import LandingPage from './LandingPage';
-import PlayerStatsPage from './PlayerStatsPage';
-import TeamCompetitionPage from './TeamCompetitionPage';
+import TeamsPage, { PlayerProfilePage } from './TeamsPage';
 import AdminLoginPage from './AdminLoginPage';
-import RegistrationPage from './RegistrationPage';
 import RegistrationsAdminPage from './RegistrationsAdminPage';
 import AccessControlPage from './AccessControlPage';
 import CoursesPage from './CoursesPage';
@@ -47,13 +46,13 @@ import AboutPage from './AboutPage';
 import FaqPage from './FaqPage';
 import ContactPage from './ContactPage';
 import RulesPage from './RulesPage';
-import VolunteersPage from './VolunteersPage';
 import SponsorsPage from './SponsorsPage';
 import AdminLayout from './admin/AdminLayout';
 import AdminDashboardPage from './admin/AdminDashboardPage';
 import CoursesAdminPage from './admin/CoursesAdminPage';
 import NewsAdminPage from './admin/NewsAdminPage';
 import MatchManagementPage from './admin/MatchManagementPage';
+import SponsorsAdminPage from './admin/SponsorsAdminPage';
 import { useTournament } from '../context/TournamentContext';
 import { useSupabaseAuth } from '../context/SupabaseAuthContext';
 import {
@@ -73,12 +72,11 @@ const INTRAMURALS_NAV_ITEMS = [
 
 const COMMUNITY_NAV_ITEMS = [
   { to: '/courses', label: 'Courses' },
-  { to: '/players', label: 'Players' },
-  { to: '/volunteers', label: 'Volunteers' },
   { to: '/sponsors', label: 'Sponsors' },
 ];
 
 const INFO_NAV_ITEMS = [
+  { to: '/news', label: 'News' },
   { to: '/about', label: 'About' },
   { to: '/faq', label: 'FAQ' },
   { to: '/contact', label: 'Contact' },
@@ -91,6 +89,7 @@ const ADMIN_NAV_ITEMS = [
   { to: '/admin/control-room', label: 'Match Control', icon: ShieldCheck },
   { to: '/admin/courses', label: 'Courses', icon: GraduationCap },
   { to: '/admin/news', label: 'News & Updates', icon: Newspaper },
+  { to: '/admin/sponsors', label: 'Sponsors', icon: Handshake },
   { to: '/manage-teams', label: 'Team Management', icon: Users },
   { to: '/schedule', label: 'Schedule Management', icon: Calendar },
   { to: '/setup', label: 'Tournament Setup', icon: Settings },
@@ -241,8 +240,6 @@ export default function EsportsLayout() {
     { to: '/', label: 'HOME', icon: Trophy, end: true },
     { to: '/standings', label: 'MATCHES', icon: Swords, match: ['/standings', '/public'] },
     { to: '/teams', label: 'TEAMS', icon: Users },
-    { to: '/players', label: 'PLAYERS', icon: Users },
-    { to: '/register', label: 'REGISTER', icon: ClipboardList },
   ];
 
   const isAdminRoute = ADMIN_NAV_ITEMS.some((item) =>
@@ -432,7 +429,7 @@ export default function EsportsLayout() {
                 className="hidden items-center justify-center gap-[12px] font-body-wm xl:flex xl:flex-1 2xl:gap-[16px]"
                 aria-label="Main navigation"
               >
-                {publicNavItems.slice(0, 5).map((item) => {
+                {publicNavItems.map((item) => {
                   const isActive = item.match
                     ? item.match.includes(location.pathname)
                     : item.end
@@ -472,14 +469,6 @@ export default function EsportsLayout() {
                   onClose={() => setOpenDropdown(null)}
                   pathname={location.pathname}
                 />
-                <NavLink
-                  to="/news"
-                  className={`wm-nav-link font-body-wm text-[12px] font-semibold uppercase transition-colors hover:text-white xl:text-[13px] ${
-                    location.pathname.startsWith('/news') ? 'active' : ''
-                  }`}
-                >
-                  NEWS
-                </NavLink>
                 <NavDropdown
                   label="INFO"
                   eyebrow="INFORMATION"
@@ -643,18 +632,6 @@ export default function EsportsLayout() {
                     </NavLink>
                   );
                 })}
-                <NavLink
-                  to="/news"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className={`col-span-2 flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-bold transition-all ${
-                    location.pathname.startsWith('/news')
-                      ? 'bg-[#24384a] text-white'
-                      : 'bg-slate-900/60 text-slate-300 hover:bg-slate-800'
-                  }`}
-                >
-                  <Newspaper className="w-4 h-4" />
-                  <span>NEWS</span>
-                </NavLink>
               </div>
 
               {mobileGroups.map((group) => (
@@ -752,13 +729,11 @@ export default function EsportsLayout() {
         <div key={location.pathname} className="animate-fadeIn">
           <Routes>
             <Route path="/" element={<LandingPage />} />
-            <Route path="/register" element={<RegistrationPage />} />
-            <Route path="/teams" element={<TeamCompetitionPage />} />
+            <Route path="/teams" element={<TeamsPage />} />
             <Route path="/team/:teamId" element={<TeamDetailPage />} />
-            <Route path="/players" element={<PlayerStatsPage />} />
-            <Route path="/players/:playerId" element={<PlayerStatsPage />} />
-            <Route path="/stats" element={<PlayerStatsPage />} />
-            <Route path="/stats/:playerId" element={<PlayerStatsPage />} />
+            <Route path="/player/:playerId" element={<PlayerProfilePage />} />
+            <Route path="/stats" element={<Navigate to="/teams" replace />} />
+            <Route path="/stats/:playerId" element={<Navigate to="/teams" replace />} />
             <Route path="/standings" element={<LeagueStandingsPage />} />
             <Route path="/public" element={<LeagueStandingsPage />} />
             <Route path="/legacy-public" element={<PublicTournamentView />} />
@@ -766,7 +741,6 @@ export default function EsportsLayout() {
             {/* Community */}
             <Route path="/courses" element={<CoursesPage />} />
             <Route path="/courses/:courseId" element={<CourseDetailPage />} />
-            <Route path="/volunteers" element={<VolunteersPage />} />
             <Route path="/sponsors" element={<SponsorsPage />} />
 
             {/* News */}
@@ -860,6 +834,14 @@ export default function EsportsLayout() {
               )}
             />
             <Route
+              path="/admin/sponsors"
+              element={requireAdmin(
+                <AdminLayout>
+                  <SponsorsAdminPage />
+                </AdminLayout>
+              )}
+            />
+            <Route
               path="/registrations"
               element={requireAdmin(
                 <AdminLayout>
@@ -927,7 +909,6 @@ export default function EsportsLayout() {
                 <div className="mt-3 flex flex-col gap-2 text-xs font-semibold text-slate-400">
                   <NavLink to="/standings" className="hover:text-white transition-colors">MATCHES</NavLink>
                   <NavLink to="/teams" className="hover:text-white transition-colors">TEAMS</NavLink>
-                  <NavLink to="/players" className="hover:text-white transition-colors">PLAYERS</NavLink>
                   <NavLink to="/intramurals" className="hover:text-white transition-colors">INTRAMURALS</NavLink>
                   <NavLink to="/rules" className="hover:text-white transition-colors">RULES</NavLink>
                 </div>
@@ -938,10 +919,7 @@ export default function EsportsLayout() {
                 </p>
                 <div className="mt-3 flex flex-col gap-2 text-xs font-semibold text-slate-400">
                   <NavLink to="/courses" className="hover:text-white transition-colors">COURSES</NavLink>
-                  <NavLink to="/news" className="hover:text-white transition-colors">NEWS</NavLink>
-                  <NavLink to="/volunteers" className="hover:text-white transition-colors">VOLUNTEERS</NavLink>
                   <NavLink to="/sponsors" className="hover:text-white transition-colors">SPONSORS</NavLink>
-                  <NavLink to="/register" className="hover:text-white transition-colors">REGISTER</NavLink>
                 </div>
               </nav>
               <nav aria-label="Information links">
@@ -949,6 +927,7 @@ export default function EsportsLayout() {
                   Information
                 </p>
                 <div className="mt-3 flex flex-col gap-2 text-xs font-semibold text-slate-400">
+                  <NavLink to="/news" className="hover:text-white transition-colors">NEWS</NavLink>
                   <NavLink to="/about" className="hover:text-white transition-colors">ABOUT</NavLink>
                   <NavLink to="/faq" className="hover:text-white transition-colors">FAQ</NavLink>
                   <NavLink to="/contact" className="hover:text-white transition-colors">CONTACT</NavLink>

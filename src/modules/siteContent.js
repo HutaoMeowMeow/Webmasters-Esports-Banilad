@@ -18,7 +18,7 @@ export const FAQ_ITEMS = [
     group: 'Registration',
     question: 'How does team registration work?',
     answer:
-      'The team OIC or representative submits the official registration form on the REGISTER page with the team name, tag, logo, course/department and a complete roster. Organizers review every submission in the admin dashboard and approve or reject it. Only approved teams appear in the public Teams directory and enter the schedule.',
+      'The team OIC or representative submits the official registration form with the team name, tag, logo, course/department and a complete roster. Organizers review every submission in the admin dashboard and approve or reject it. Only approved teams appear on the public Teams page and enter the schedule.',
   },
   {
     group: 'Registration',
@@ -60,7 +60,7 @@ export const FAQ_ITEMS = [
     group: 'Support',
     question: 'Can students help run the event?',
     answer:
-      'Yes. The Volunteers page lists open roles such as marshal, scorekeeper, broadcast crew and community moderator, with instructions on how to apply through Discord.',
+      'Yes. Volunteer roles such as marshal, scorekeeper, broadcast crew and community moderator are announced through the official Discord server.',
   },
 ];
 
@@ -127,37 +127,6 @@ export const RULE_SECTIONS = [
   },
 ];
 
-export const VOLUNTEER_ROLES = [
-  {
-    title: 'Tournament Marshal',
-    commitment: 'Match days · 3–4 hour shifts',
-    description:
-      'Own the floor for a game title: confirm team check-in, enforce the schedule, report delays and keep the Control Room informed.',
-    duties: ['Team check-in', 'Schedule enforcement', 'Escalate disputes to organizers'],
-  },
-  {
-    title: 'Match Observer / Scorekeeper',
-    commitment: 'Match days · per series',
-    description:
-      'Spectate assigned lobbies, capture the official scoreboard and encode verified results into the Control Room.',
-    duties: ['Lobby monitoring', 'Score & KDA entry', 'Screenshot verification'],
-  },
-  {
-    title: 'Broadcast & Production',
-    commitment: 'Match days · full block',
-    description:
-      'Run the stream, overlays and stage presentation so viewers can follow every match on official channels.',
-    duties: ['Stream operation', 'Highlight capture', 'Stage setup'],
-  },
-  {
-    title: 'Community Moderator',
-    commitment: 'Flexible · remote',
-    description:
-      'Welcome participants on Discord and social channels, answer common questions and keep conversations respectful.',
-    duties: ['Discord moderation', 'Answer FAQs', 'Share announcements'],
-  },
-];
-
 export const SPONSOR_TIERS = [
   {
     title: 'Title Partner',
@@ -198,7 +167,7 @@ export const ABOUT_TIMELINE = [
   {
     step: '01',
     title: 'Registration & Approval',
-    desc: 'Course OICs submit rosters through the Register page. Organizers verify eligibility and approve teams.',
+    desc: 'Course OICs submit rosters to the organizers. Organizers verify eligibility and approve teams.',
   },
   {
     step: '02',
