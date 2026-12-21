@@ -80,43 +80,45 @@ export default function SponsorsPage() {
           {loading ? (
             <div
               role="status"
-              className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
+              className="sponsor-showcase-grid mt-5"
               aria-label="Loading sponsors"
             >
-              {[0, 1, 2].map((item) => (
+              {[0, 1, 2, 3].map((item) => (
                 <div
                   key={item}
-                  className="esports-card flex min-h-[210px] flex-col items-center justify-center p-5"
+                  className="sponsor-showcase-card esports-card justify-center"
                 >
-                  <span className="h-20 w-full animate-pulse rounded-md bg-white/[0.05]" />
-                  <span className="mt-4 h-3 w-28 animate-pulse rounded bg-white/[0.05]" />
+                  <div className="sponsor-showcase-logo">
+                    <span className="h-full w-full animate-pulse rounded-md bg-white/[0.05]" />
+                  </div>
+                  <span className="mt-2 h-3 w-24 shrink-0 animate-pulse rounded bg-white/[0.05] sm:mt-3" />
                 </div>
               ))}
             </div>
           ) : activeSponsors.length ? (
-            <ul className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <ul className="sponsor-showcase-grid mt-5">
               {activeSponsors.map((sponsor) => (
                 <li key={sponsor.id} className="min-w-0">
-                  <article className="esports-card group relative flex h-full min-h-[210px] flex-col items-center justify-between overflow-hidden p-5 transition duration-300 hover:-translate-y-1 hover:border-[rgba(30,99,255,0.5)]">
+                  <article className="sponsor-showcase-card esports-card group transition duration-300 hover:-translate-y-1 hover:border-[rgba(30,99,255,0.5)]">
                     <div
                       className="absolute inset-x-0 top-0 h-0.5 bg-[#1e63ff]"
                       aria-hidden="true"
                     />
-                    <div className="flex min-h-[120px] w-full items-center justify-center rounded-md border border-[#2b333c] bg-[#0a0e15] px-4 py-3">
+                    <div className="sponsor-showcase-logo">
                       {sponsor.logoUrl ? (
                         <img
                           src={sponsor.logoUrl}
                           alt={`${sponsor.name} logo`}
                           loading="lazy"
-                          className="max-h-24 w-auto max-w-full object-contain transition duration-300 group-hover:scale-[1.03]"
+                          className="object-contain transition duration-300 group-hover:scale-[1.03]"
                         />
                       ) : (
-                        <span className="font-display text-2xl font-black tracking-wide text-[#7fb3ff]">
+                        <span className="break-words px-2 text-center font-display text-base font-black leading-tight tracking-wide text-[#7fb3ff] sm:text-xl lg:text-2xl">
                           {sponsor.name}
                         </span>
                       )}
                     </div>
-                    <p className="mt-4 break-words text-center font-display text-xs font-black uppercase tracking-[0.14em] text-white">
+                    <p className="mt-2 line-clamp-2 min-h-[2.5em] w-full shrink-0 break-words text-center font-display text-[10px] font-black uppercase leading-tight tracking-[0.12em] text-white sm:mt-3 sm:text-xs">
                       {sponsor.name}
                     </p>
                   </article>
