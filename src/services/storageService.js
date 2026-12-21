@@ -53,7 +53,7 @@ export const storageService = {
     const filePath = buildPath(targetBucket, path, file.name);
 
     if (replace && oldPath) {
-      await remove(oldPath, targetBucket);
+      await storageService.remove(oldPath, targetBucket);
     }
 
     const { error } = await client.storage.from(targetBucket).upload(filePath, file, {

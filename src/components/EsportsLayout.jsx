@@ -167,7 +167,9 @@ export default function EsportsLayout() {
     user: adminUser,
     loading: authLoading,
     isOrganizer,
-    refreshRole,
+    rolesLoading,
+    roleError,
+    refreshRoles,
     signIn,
     signOut,
     resetPassword,
@@ -247,11 +249,6 @@ export default function EsportsLayout() {
     item.end ? location.pathname === item.to : location.pathname.startsWith(item.to)
   );
 
-  // Public pages must never be blanked out by auth bootstrap. The auth provider
-  // resolves within a few seconds, but as a safety net we render the public
-  // chrome immediately unless we are explicitly on an admin route.
-  const showPublicChrome = !authLoading || !adminUser;
-
   const toggleDropdown = (name) =>
     setOpenDropdown((current) => (current === name ? null : name));
 
@@ -272,11 +269,11 @@ export default function EsportsLayout() {
   const handleAdminLogin = async (email, password) => {
     setLoginError('');
     try {
-      await signIn(email.trim(), password);
-      // The auth provider re-reads user_roles as soon as the session lands.
-      // Non-organizer accounts see a clear access-denied panel instead of
-      // dashboard access.
-      refreshRole();
+      const signedInUser = await signIn(email.trim(), password);
+      // Re-read user_roles for the account that just signed in. Passing the id
+      // explicitly avoids a stale closure where context `user` is still null
+      // right after the sign-in call resolves.
+      await refreshRoles(signedInUser?.id);
       navigate(location.state?.from || '/admin', { replace: true });
     } catch (error) {
       const messages = {
@@ -305,7 +302,7 @@ export default function EsportsLayout() {
   };
 
   const requireAdmin = (element) => {
-    if (authLoading || (adminUser && roleLoading)) {
+    if (authLoading || (adminUser && rolesLoading)) {
       return (
         <div role="status" className="grid min-h-[50vh] place-items-center text-sm text-slate-400">
           Checking organizer session...
@@ -327,9 +324,9 @@ export default function EsportsLayout() {
         isConfigured={false}
         loading={false}
       />
-    ) : authLoading || (adminUser && roleLoading) ? (
+    ) : authLoading || (adminUser && rolesLoading) ? (
       <div role="status" className="grid min-h-[60vh] place-items-center text-sm text-slate-400">
-        Checking organizer session...
+        Checking organizer access...
       </div>
     ) : isAdmin ? (
       <AdminLayout>
@@ -358,7 +355,7 @@ export default function EsportsLayout() {
           <div className="mt-5 flex flex-wrap justify-center gap-2">
             <button
               type="button"
-              onClick={refreshRole}
+              onClick={() => refreshRoles()}
               className="esports-btn inline-flex items-center gap-2 border border-white/15 px-4 py-2 text-slate-200 hover:border-[#1e63ff] hover:text-white"
             >
               <RefreshCw className="h-3.5 w-3.5" /> Re-check access

@@ -1,7 +1,13 @@
 import { useState } from 'react';
 import { ArrowRight, LockKeyhole, Mail, ShieldCheck } from 'lucide-react';
 
-export default function AdminLoginPage({ onLogin, error, isConfigured, loading }) {
+export default function AdminLoginPage({
+  onLogin,
+  onLoginPasswordReset,
+  error,
+  isConfigured,
+  loading,
+}) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
 
@@ -72,13 +78,15 @@ export default function AdminLoginPage({ onLogin, error, isConfigured, loading }
             <p role="alert" className="text-sm text-rose-300">{error}</p>
           )}
 
-          <button
-            type="button"
-            onClick={() => onLoginPasswordReset && onLoginPasswordReset(email)}
-            className="text-xs font-semibold text-sky-300 hover:text-sky-200"
-          >
-            Forgot your password?
-          </button>
+          {isConfigured && (
+            <button
+              type="button"
+              onClick={() => onLoginPasswordReset?.(email)}
+              className="text-xs font-semibold text-sky-300 hover:text-sky-200"
+            >
+              Forgot your password?
+            </button>
+          )}
 
           <button
             type="submit"

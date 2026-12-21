@@ -9,8 +9,13 @@ export function SupabaseAuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [profile, setProfile] = useState(null);
   const [roles, setRoles] = useState([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(() => isSupabaseReady());
   const [error, setError] = useState('');
+  // Role lookups are a second async step after the session is restored, so the
+  // UI needs its own loading/error state. Without it, a legitimate organizer is
+  // briefly rendered as "not authorized" while user_roles is still loading.
+  const [roleError, setRoleError] = useState('');
+  const [rolesLoading, setRolesLoading] = useState(false);
 
   const resolveRoles = useCallback(async (userId) => {
     const { data, error: rolesError } = await supabase
@@ -19,8 +24,10 @@ export function SupabaseAuthProvider({ children }) {
       .eq('user_id', userId);
     if (rolesError) {
       console.error('Could not load user roles', rolesError);
+      setRoleError(rolesError.message || 'Could not verify organizer access.');
       return [];
     }
+    setRoleError('');
     return (data || []).map((row) => row.role);
   }, []);
 
@@ -49,13 +56,20 @@ export function SupabaseAuthProvider({ children }) {
       setUser(data?.session?.user ?? null);
       setLoading(false);
       if (data?.session?.user) {
-        const [rolesResult, profileResult] = await Promise.all([
-          resolveRoles(data.session.user.id),
-          profileService.getProfile(data.session.user.id),
-        ]);
-        if (cancelled) return;
-        setRoles(rolesResult);
-        setProfile(profileResult);
+        setRolesLoading(true);
+        try {
+          const [rolesResult, profileResult] = await Promise.all([
+            resolveRoles(data.session.user.id),
+            profileService.getProfile(data.session.user.id),
+          ]);
+          if (cancelled) return;
+          setRoles(rolesResult);
+          setProfile(profileResult);
+        } catch (profileError) {
+          console.error('Could not load profile/roles', profileError);
+        } finally {
+          if (!cancelled) setRolesLoading(false);
+        }
       }
     });
 
@@ -65,8 +79,11 @@ export function SupabaseAuthProvider({ children }) {
       if (!nextSession?.user) {
         setProfile(null);
         setRoles([]);
+        setRoleError('');
+        setRolesLoading(false);
         return;
       }
+      setRolesLoading(true);
       try {
         const [rolesResult, profileResult] = await Promise.all([
           resolveRoles(nextSession.user.id),
@@ -76,6 +93,8 @@ export function SupabaseAuthProvider({ children }) {
         setProfile(profileResult);
       } catch (profileError) {
         console.error('Could not load profile/roles', profileError);
+      } finally {
+        setRolesLoading(false);
       }
     });
 
@@ -109,17 +128,29 @@ export function SupabaseAuthProvider({ children }) {
     if (!user) {
       setProfile(null);
       setRoles([]);
+      setRoleError('');
+      setRolesLoading(false);
     }
   }, [user?.id]);
 
-  const refreshRoles = useCallback(async () => {
-    if (!user) {
+  // Accept an optional user id so a caller that just signed in can refresh the
+  // roles for that account immediately (the context `user` state may not have
+  // re-rendered yet at that point).
+  const refreshRoles = useCallback(async (userId) => {
+    const targetId = userId || user?.id;
+    if (!targetId) {
       setRoles([]);
-      return;
+      setRolesLoading(false);
+      return [];
     }
-    const next = await resolveRoles(user.id);
-    setRoles(next);
-    return next;
+    setRolesLoading(true);
+    try {
+      const next = await resolveRoles(targetId);
+      setRoles(next);
+      return next;
+    } finally {
+      setRolesLoading(false);
+    }
   }, [resolveRoles, user]);
 
   const value = useMemo(
@@ -128,6 +159,8 @@ export function SupabaseAuthProvider({ children }) {
       session,
       profile,
       roles,
+      rolesLoading,
+      roleError,
       loading,
       error,
       isAuthenticated: Boolean(user),
@@ -140,7 +173,7 @@ export function SupabaseAuthProvider({ children }) {
       resetPassword: (email) => authService.resetPasswordForEmail(email),
       updatePassword: (password) => authService.updatePassword(password),
     }),
-    [user, session, profile, roles, loading, error, refreshRoles]
+    [user, session, profile, roles, rolesLoading, roleError, loading, error, refreshRoles]
   );
 
   return <SupabaseAuthContext.Provider value={value}>{children}</SupabaseAuthContext.Provider>;
