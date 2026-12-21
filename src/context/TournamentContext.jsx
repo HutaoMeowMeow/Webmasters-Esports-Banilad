@@ -49,6 +49,9 @@ const hasScheduleData = (schedulesByGame) =>
     (Array.isArray(schedulesByGame.mlbb) && schedulesByGame.mlbb.length > 0) ||
     (Array.isArray(schedulesByGame.valorant) && schedulesByGame.valorant.length > 0));
 
+const pickDefined = (value) =>
+  Object.fromEntries(Object.entries(value || {}).filter(([, item]) => item !== undefined));
+
 const migrateLoadedState = (loaded) => {
   const fallbackGame = isValidGame(loaded.tournament?.game)
     ? loaded.tournament.game
@@ -118,7 +121,12 @@ const migrateLoadedState = (loaded) => {
     }
   }
 
-  return { teams, schedulesByGame, matchResultsByGame, fallbackGame };
+  const matchMetaByGame =
+    loaded.matchMetaByGame && typeof loaded.matchMetaByGame === 'object'
+      ? { ...emptyGameMap(() => ({})), ...loaded.matchMetaByGame }
+      : emptyGameMap(() => ({}));
+
+  return { teams, schedulesByGame, matchResultsByGame, matchMetaByGame, fallbackGame };
 };
 
 export const TournamentProvider = ({ children }) => {
@@ -127,6 +135,12 @@ export const TournamentProvider = ({ children }) => {
   const [allTeams, setAllTeams] = useState([]);
   const [schedulesByGame, setSchedulesByGame] = useState(() => emptyGameMap(() => []));
   const [matchResultsByGame, setMatchResultsByGame] = useState(() =>
+    emptyGameMap(() => ({}))
+  );
+  // Per-match scheduling metadata (status, date/time, venue, stage, best-of).
+  // Kept separate from the generated round-robin fixtures so regenerating a
+  // schedule never silently keeps stale statuses.
+  const [matchMetaByGame, setMatchMetaByGame] = useState(() =>
     emptyGameMap(() => ({}))
   );
   const [activeGame, setActiveGameState] = useState(DEFAULT_GAME);
@@ -229,6 +243,7 @@ export const TournamentProvider = ({ children }) => {
     teams: allTeams,
     schedulesByGame,
     matchResultsByGame,
+    matchMetaByGame,
     activeGame,
     // legacy flat keys kept empty for older readers
     schedule: [],
@@ -246,6 +261,7 @@ export const TournamentProvider = ({ children }) => {
     allTeams,
     schedulesByGame,
     matchResultsByGame,
+    matchMetaByGame,
     activeGame,
     scoringConfig,
     lossPoints,
@@ -261,6 +277,7 @@ export const TournamentProvider = ({ children }) => {
     setAllTeams(migrated.teams);
     setSchedulesByGame(migrated.schedulesByGame);
     setMatchResultsByGame(migrated.matchResultsByGame);
+    setMatchMetaByGame(migrated.matchMetaByGame);
     setActiveGameState(
       isValidGame(loaded.activeGame) ? loaded.activeGame : migrated.fallbackGame
     );
@@ -438,6 +455,13 @@ export const TournamentProvider = ({ children }) => {
           });
           return results;
         });
+        setMatchMetaByGame((prevMeta) => {
+          let meta = prevMeta;
+          clearedGames.forEach((gameId) => {
+            meta = { ...meta, [gameId]: {} };
+          });
+          return meta;
+        });
       }
       return next;
     });
@@ -482,6 +506,7 @@ export const TournamentProvider = ({ children }) => {
   const clearActiveGameSchedule = () => {
     setSchedulesByGame((prev) => ({ ...prev, [activeGame]: [] }));
     setMatchResultsByGame((prev) => ({ ...prev, [activeGame]: {} }));
+    setMatchMetaByGame((prev) => ({ ...prev, [activeGame]: {} }));
   };
 
   const generateSchedule = () => {
@@ -497,6 +522,10 @@ export const TournamentProvider = ({ children }) => {
       ...prev,
       [activeGame]: {},
     }));
+    setMatchMetaByGame((prev) => ({
+      ...prev,
+      [activeGame]: {},
+    }));
   };
 
   const regenerateSchedule = () => {
@@ -508,6 +537,7 @@ export const TournamentProvider = ({ children }) => {
     setAllTeams([]);
     setSchedulesByGame(emptyGameMap(() => []));
     setMatchResultsByGame(emptyGameMap(() => ({})));
+    setMatchMetaByGame(emptyGameMap(() => ({})));
     setActiveGameState(DEFAULT_GAME);
     setScoringConfig([]);
     setLossPoints(0);
@@ -580,6 +610,7 @@ export const TournamentProvider = ({ children }) => {
       mlbb: mlbbResults,
       valorant: valResults,
     });
+    setMatchMetaByGame(emptyGameMap(() => ({})));
     setScoringConfig(SAMPLE_SCORING_CONFIG);
     setLossPoints(0);
     setTournamentStartTime(new Date('2026-10-15T09:00:00'));
@@ -587,6 +618,129 @@ export const TournamentProvider = ({ children }) => {
     setBreakDurationMinutes(10);
     setNumberOfLobbies(2);
     setActiveGameState(DEFAULT_GAME);
+  };
+
+  const getMatchMetaForGame = useCallback(
+    (gameId) => matchMetaByGame[gameId] || {},
+    [matchMetaByGame]
+  );
+
+  const setMatchMeta = (gameId, matchId, meta) => {
+    if (!gameId || !matchId) return;
+    setMatchMetaByGame((prev) => ({
+      ...prev,
+      [gameId]: {
+        ...(prev[gameId] || {}),
+        [matchId]: {
+          ...(prev[gameId]?.[matchId] || {}),
+          ...pickDefined(meta),
+        },
+      },
+    }));
+  };
+
+  const deleteMatchMeta = (gameId, matchId) => {
+    setMatchMetaByGame((prev) => {
+      const nextGame = { ...(prev[gameId] || {}) };
+      delete nextGame[matchId];
+      return { ...prev, [gameId]: nextGame };
+    });
+  };
+
+  const addMatch = (gameId, match) => {
+    if (!gameId || !match?.teamAId || !match?.teamBId) return null;
+    const matchId =
+      match.id ||
+      `match-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
+    const roundIndex = Number.isInteger(match.roundIndex) ? match.roundIndex : -1;
+
+    setSchedulesByGame((prev) => {
+      const rounds = [...(prev[gameId] || [])];
+      const targetRound = roundIndex >= 0 ? roundIndex : Math.max(0, rounds.length - 1);
+      while (rounds.length <= targetRound) rounds.push([]);
+      const nextMatch = {
+        id: matchId,
+        teamAId: match.teamAId,
+        teamBId: match.teamBId,
+        group: match.group || 'A',
+        stage: match.stage || 'Group Stage',
+      };
+      rounds[targetRound] = [...rounds[targetRound], nextMatch];
+      return { ...prev, [gameId]: rounds };
+    });
+
+    setMatchMeta(
+      gameId,
+      matchId,
+      pickDefined({
+        status: match.status || 'upcoming',
+        scheduledAt: match.scheduledAt || '',
+        venue: match.venue || '',
+        stage: match.stage || '',
+        bestOf: match.bestOf || 'BO1',
+      })
+    );
+
+    return matchId;
+  };
+
+  const updateMatch = (gameId, matchId, patch) => {
+    if (!gameId || !matchId) return;
+    const { roundIndex, status, scheduledAt, venue, stage, bestOf, teamAId, teamBId, group } = patch;
+
+    if (teamAId !== undefined || teamBId !== undefined || group !== undefined || Number.isInteger(roundIndex)) {
+      setSchedulesByGame((prev) => {
+        const rounds = [...(prev[gameId] || [])];
+        let located = null;
+        rounds.forEach((round, index) => {
+          const matchIndex = (round || []).findIndex((item) => item.id === matchId);
+          if (matchIndex >= 0) located = { index, matchIndex };
+        });
+        if (!located) return prev;
+
+        const current = rounds[located.index][located.matchIndex];
+        const updated = {
+          ...current,
+          ...(teamAId !== undefined ? { teamAId } : {}),
+          ...(teamBId !== undefined ? { teamBId } : {}),
+          ...(group !== undefined ? { group } : {}),
+          ...(stage !== undefined ? { stage } : {}),
+        };
+
+        if (Number.isInteger(roundIndex) && roundIndex !== located.index) {
+          rounds[located.index] = rounds[located.index].filter((item) => item.id !== matchId);
+          while (rounds.length <= roundIndex) rounds.push([]);
+          rounds[roundIndex] = [...rounds[roundIndex], updated];
+        } else {
+          rounds[located.index] = rounds[located.index].map((item) =>
+            item.id === matchId ? updated : item
+          );
+        }
+        return { ...prev, [gameId]: rounds };
+      });
+    }
+
+    setMatchMeta(
+      gameId,
+      matchId,
+      pickDefined({ status, scheduledAt, venue, stage, bestOf })
+    );
+  };
+
+  const deleteMatch = (gameId, matchId) => {
+    if (!gameId || !matchId) return;
+    setSchedulesByGame((prev) => ({
+      ...prev,
+      [gameId]: (prev[gameId] || []).map((round) =>
+        (round || []).filter((match) => match.id !== matchId)
+      ),
+    }));
+    setMatchResultsByGame((prev) => {
+      const nextGame = { ...(prev[gameId] || {}) };
+      delete nextGame[matchId];
+      return { ...prev, [gameId]: nextGame };
+    });
+    deleteMatchMeta(gameId, matchId);
   };
 
   const updateMatchResult = (matchId, result) => {
@@ -630,6 +784,13 @@ export const TournamentProvider = ({ children }) => {
     matchResults,
     updateMatchResult,
     deleteMatchResult,
+    matchMetaByGame,
+    getMatchMetaForGame,
+    setMatchMeta,
+    deleteMatchMeta,
+    addMatch,
+    updateMatch,
+    deleteMatch,
     standings,
     scheduledTimeSlots,
     scoringConfig,

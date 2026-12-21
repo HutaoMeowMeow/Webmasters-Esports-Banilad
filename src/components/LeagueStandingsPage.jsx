@@ -1,11 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { CalendarDays, CheckCircle2, ChevronRight, Clock, Crown, Flame, Gamepad2, Moon, Sun, Trophy } from 'lucide-react';
+import { CalendarDays, ChevronRight, Crown, Flame, Gamepad2, Moon, Sun, Trophy } from 'lucide-react';
 import { useTournament } from '../context/TournamentContext';
 import { gameLabel, gameShort } from '../modules/games';
 import { secondsToTime } from '../modules/scoringEngine';
+import { formatMatchDateTime, resolveMatchStatus } from '../modules/matchStatus';
 import EmptyState from './ui/EmptyState';
 import PlayoffBracket from './ui/PlayoffBracket';
+import StatusBadge from './ui/StatusBadge';
 import './LeagueStandingsPage.css';
 
 const PHASES = ['Group Stage', 'Play-ins', 'Playoffs'];
@@ -124,6 +126,7 @@ export default function LeagueStandingsPage({ initialView, initialPhase, results
     getStandingsForGame,
     getScheduleForGame,
     getMatchResultsForGame,
+    getMatchMetaForGame,
   } = useTournament();
   const [phase, setPhase] = useState(initialPhase || 'Group Stage');
   const [view, setView] = useState(initialView || 'OVERVIEW');
@@ -149,6 +152,7 @@ export default function LeagueStandingsPage({ initialView, initialPhase, results
   const standings = useMemo(() => getStandingsForGame(activeGame), [getStandingsForGame, activeGame]);
   const schedule = useMemo(() => getScheduleForGame(activeGame), [getScheduleForGame, activeGame]);
   const results = useMemo(() => getMatchResultsForGame(activeGame), [getMatchResultsForGame, activeGame]);
+  const matchMeta = useMemo(() => getMatchMetaForGame(activeGame), [getMatchMetaForGame, activeGame]);
   const groupedStandings = useMemo(() => ({
     A: standings.filter((row) => (teams.find((team) => team.id === row.teamId)?.group || 'A') === 'A'),
     B: standings.filter((row) => teams.find((team) => team.id === row.teamId)?.group === 'B'),
@@ -162,9 +166,15 @@ export default function LeagueStandingsPage({ initialView, initialPhase, results
   const baseMatchesForGroup = groupFilter === 'all'
     ? currentMatches
     : currentMatches.filter((match) => (match.group || 'A') === groupFilter);
-  // RESULTS section: only completed matches with verified winners
+  // RESULTS section: every completed match with a verified winner, across rounds
   const currentMatchesForGroup = resultsOnly
-    ? baseMatchesForGroup.filter((match) => results[match.id]?.winnerTeamId)
+    ? schedule.flatMap((round, index) =>
+        (round || []).map((match) => ({ ...match, roundNumber: index + 1 }))
+      ).filter(
+        (match) =>
+          results[match.id]?.winnerTeamId &&
+          (groupFilter === 'all' || (match.group || 'A') === groupFilter)
+      )
     : baseMatchesForGroup;
   const completedMatches = schedule.flat().filter((match) => results[match.id]?.winnerTeamId).length;
   const groupsToShow = groupFilter === 'all' ? ['A', 'B'] : [groupFilter];
@@ -338,7 +348,11 @@ export default function LeagueStandingsPage({ initialView, initialPhase, results
                 <div className="flex items-center justify-between gap-3 border-b border-[#25262a] px-4 py-3.5">
                   <div>
                     <h2 className="text-xs font-bold text-slate-100">
-                      {schedule.length ? `Round ${roundIndex + 1} fixtures` : 'Group stage fixtures'}
+                      {resultsOnly
+                        ? 'Verified results'
+                        : schedule.length
+                          ? `Round ${roundIndex + 1} fixtures`
+                          : 'Group stage fixtures'}
                     </h2>
                     <p className="mt-1 text-[10px] text-slate-500">{gameShort(activeGame)} group stage · {currentMatchesForGroup.length} matches</p>
                   </div>
@@ -350,7 +364,10 @@ export default function LeagueStandingsPage({ initialView, initialPhase, results
                   <div className="space-y-2 p-3 sm:p-4">
                     {currentMatchesForGroup.map((match, index) => {
                       const result = results[match.id];
+                      const meta = matchMeta[match.id] || {};
                       const hasResult = Boolean(result?.winnerTeamId);
+                      const status = resolveMatchStatus(match, result, meta);
+                      const when = formatMatchDateTime(meta.scheduledAt, { withYear: true });
                       const winnerId = result?.winnerTeamId;
                       const winnerName = winnerId === match.teamA?.id
                         ? match.teamA?.name
@@ -368,18 +385,21 @@ export default function LeagueStandingsPage({ initialView, initialPhase, results
                           }`}
                         >
                           <div className="mb-3 flex items-center justify-between gap-3">
-                            <div className="flex items-center gap-2">
+                            <div className="flex flex-wrap items-center gap-2">
                               <span className="font-mono text-[9px] font-bold text-slate-600">
+                                {resultsOnly && match.roundNumber ? `R${match.roundNumber} · ` : ''}
                                 MATCH {String(index + 1).padStart(2, '0')}
                               </span>
                               <span className="rounded border border-[#30343b] bg-[#17191d] px-1.5 py-0.5 text-[9px] font-bold text-slate-400">
                                 GROUP {match.group || 'A'}
                               </span>
+                              {meta.bestOf && (
+                                <span className="rounded border border-[#30343b] bg-[#17191d] px-1.5 py-0.5 text-[9px] font-bold text-slate-500">
+                                  {meta.bestOf}
+                                </span>
+                              )}
                             </div>
-                            <span className={`inline-flex items-center gap-1 text-[9px] font-bold uppercase tracking-wide ${hasResult ? 'text-emerald-300' : 'text-slate-500'}`}>
-                              {hasResult ? <CheckCircle2 className="h-3 w-3" /> : <Clock className="h-3 w-3" />}
-                              {hasResult ? 'Final' : 'Upcoming'}
-                            </span>
+                            <StatusBadge status={status} />
                           </div>
                           <div className="fixture-vs grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 sm:gap-4">
                             <FixtureTeam team={match.teamA} winner={winnerId === match.teamA?.id} />
@@ -388,6 +408,15 @@ export default function LeagueStandingsPage({ initialView, initialPhase, results
                               <FixtureTeam team={match.teamB} winner={winnerId === match.teamB?.id} />
                             </div>
                           </div>
+                          {(when || meta.venue) && !hasResult && (
+                            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[#25282e] pt-2.5 text-[10px] text-slate-500">
+                              <span className="inline-flex items-center gap-1.5">
+                                <CalendarDays className="h-3 w-3" />
+                                {when ? `${when.date} · ${when.time}` : 'Date to be announced'}
+                              </span>
+                              {meta.venue && <span>{meta.venue}</span>}
+                            </div>
+                          )}
                           {hasResult && (
                             <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[#25282e] pt-2.5 text-[10px]">
                               <span className="text-slate-500">

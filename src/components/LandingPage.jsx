@@ -1,30 +1,16 @@
 import { useEffect, useMemo, useRef } from 'react';
-import { CalendarDays, ChevronDown, ChevronRight, ClipboardList, Crown, Flag, Gamepad2, Medal, Swords, Trophy, Users } from 'lucide-react';
+import { ArrowUpRight, CalendarDays, ChevronDown, ChevronRight, ClipboardList, Crown, Flag, Gamepad2, Megaphone, Medal, Newspaper, Swords, Trophy, Users } from 'lucide-react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useTournament } from '../context/TournamentContext';
+import { useAnnouncements } from '../hooks/useAnnouncements';
 import { gameShort } from '../modules/games';
 import { getNextUpcomingMatch } from '../modules/tournamentStatus';
+import { FAQ_ITEMS } from '../modules/siteContent';
+import { collectMatches, formatMatchDateTime } from '../modules/matchStatus';
+import AnnouncementCard from './ui/AnnouncementCard';
+import StatusBadge from './ui/StatusBadge';
 import Countdown from './ui/Countdown';
 import SocialLinks from './ui/SocialLinks';
-
-const FAQ_ITEMS = [
-  {
-    question: 'Who can play in Intramurals?',
-    answer: 'Bonafide University of Cebu – Banilad students. Rosters are locked per team by tournament marshals.',
-  },
-  {
-    question: 'What titles and format?',
-    answer: 'Mobile Legends: Bang Bang (5v5) and Valorant (tactical 5v5). Group stage to playoffs, tracked in Match Center.',
-  },
-  {
-    question: 'Where are fixtures and results?',
-    answer: 'Open Match Center for schedule, standings and bracket. Results are verified before publishing.',
-  },
-  {
-    question: 'How do I contact organizers?',
-    answer: 'Through the official Facebook and Discord links below. For disputes, bring your match ID to the Control Room.',
-  },
-];
 
 const ROAD = [
   { n: '01', title: 'GROUP STAGE', desc: 'Departments battle within groups to seed the playoffs.' },
@@ -57,8 +43,17 @@ function formatMatchDate(d) {
 }
 
 export default function LandingPage() {
-  const { activeGame, allTeams, getScheduleForGame, getMatchResultsForGame, scheduledTimeSlots, tournamentStartTime } =
-    useTournament();
+  const {
+    activeGame,
+    allTeams,
+    getScheduleForGame,
+    getMatchResultsForGame,
+    getMatchMetaForGame,
+    getStandingsForGame,
+    scheduledTimeSlots,
+    tournamentStartTime,
+  } = useTournament();
+  const { announcements } = useAnnouncements();
   const location = useLocation();
   const navigate = useNavigate();
   const pageRef = useRef(null);
@@ -119,6 +114,63 @@ export default function LandingPage() {
       teamB: allTeams.find((t) => t.id === tidB) || next.match.teamB || null,
     };
   }, [allTeams, getScheduleForGame, getMatchResultsForGame, scheduledTimeSlots, activeGame]);
+
+  const upcomingMatches = useMemo(() => {
+    const rows = [];
+    ['mlbb', 'valorant'].forEach((game) => {
+      const matches = collectMatches({
+        game,
+        schedule: getScheduleForGame(game) || [],
+        results: getMatchResultsForGame(game) || {},
+        meta: getMatchMetaForGame(game) || {},
+        timeSlots: game === activeGame ? scheduledTimeSlots || [] : [],
+      });
+      rows.push(...matches.filter((item) => item.status === 'upcoming' || item.status === 'ongoing'));
+    });
+    return rows
+      .sort((a, b) => {
+        const aTime = a.scheduledAt ? a.scheduledAt.getTime() : Number.MAX_SAFE_INTEGER;
+        const bTime = b.scheduledAt ? b.scheduledAt.getTime() : Number.MAX_SAFE_INTEGER;
+        if (aTime !== bTime) return aTime - bTime;
+        return a.roundNumber - b.roundNumber;
+      })
+      .slice(0, 4);
+  }, [
+    activeGame,
+    scheduledTimeSlots,
+    getScheduleForGame,
+    getMatchResultsForGame,
+    getMatchMetaForGame,
+  ]);
+
+  const featuredTeams = useMemo(() => {
+    const picks = [];
+    ['mlbb', 'valorant'].forEach((game) => {
+      const gameTeams = allTeams.filter((team) => (team.game || 'mlbb') === game);
+      const standings = getStandingsForGame(game) || [];
+      standings.slice(0, 2).forEach((row, index) => {
+        const team = gameTeams.find((item) => item.id === row.teamId);
+        if (!team) return;
+        picks.push({ team, game, rank: index + 1, wins: row.wins, losses: row.losses, points: row.points });
+      });
+    });
+    if (picks.length < 4) {
+      allTeams.forEach((team) => {
+        if (picks.length >= 4 || picks.some((pick) => pick.team.id === team.id)) return;
+        picks.push({
+          team,
+          game: team.game || 'mlbb',
+          rank: null,
+          wins: null,
+          losses: null,
+          points: null,
+        });
+      });
+    }
+    return picks.slice(0, 4);
+  }, [allTeams, getStandingsForGame]);
+
+  const latestNews = announcements.slice(0, 3);
 
   const showCountdown = Boolean(featured?.startTime && new Date(featured.startTime).getTime() > Date.now());
   const dateParts = formatMatchDate(featured?.startTime || tournamentStartTime);
@@ -317,6 +369,104 @@ export default function LandingPage() {
         </div>
       </section>
 
+      {/* 4b. UPCOMING MATCHES — live fixtures across both titles */}
+      <section id="upcoming" className="relative scroll-mt-24 overflow-hidden border-b border-[rgba(148,163,184,0.14)] bg-[#040918]">
+        <div className="relative mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8">
+          <div data-scroll-reveal className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p className="esports-eyebrow">Fixtures</p>
+              <h2 className="esports-h2 mt-2 text-2xl sm:text-3xl">UPCOMING MATCHES</h2>
+              <p className="mt-2 max-w-lg text-sm text-slate-400">
+                Every scheduled fixture from the live tournament schedule. Results are only marked
+                final after organizer verification.
+              </p>
+            </div>
+            <Link
+              to="/standings"
+              className="esports-btn inline-flex items-center gap-2 border border-white/15 px-4 py-2.5 text-slate-200 hover:border-[#1e63ff] hover:text-white"
+            >
+              MATCH CENTER <ArrowUpRight className="h-4 w-4" />
+            </Link>
+          </div>
+
+          {upcomingMatches.length ? (
+            <div data-scroll-reveal className="mt-8 grid gap-4 md:grid-cols-2">
+              {upcomingMatches.map((match) => {
+                const when = formatMatchDateTime(match.scheduledAt, { withYear: true });
+                return (
+                  <article key={`${match.game}-${match.id}`} className="esports-card p-5">
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="flex flex-wrap items-center gap-2 text-[9px] font-bold uppercase tracking-[0.18em] text-slate-500">
+                        <span className="rounded border border-white/10 bg-white/[0.03] px-2 py-1 text-[#8ed8ff]">
+                          {gameShort(match.game)}
+                        </span>
+                        <span>{match.stage || `Round ${match.roundNumber}`}</span>
+                        {match.bestOf && <span>· {match.bestOf}</span>}
+                      </div>
+                      <StatusBadge status={match.status} />
+                    </div>
+
+                    <div className="mt-4 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3">
+                      <div className="flex min-w-0 items-center gap-2.5">
+                        {match.teamA?.logo ? (
+                          <img src={match.teamA.logo} alt="" className="h-9 w-9 shrink-0 rounded-md border border-white/10 object-cover" />
+                        ) : (
+                          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-md border border-white/10 bg-white/[0.04] font-display text-[10px] font-black text-white">
+                            {match.teamA?.tag?.slice(0, 2) || 'TBD'}
+                          </span>
+                        )}
+                        <span className="min-w-0">
+                          <span className="block truncate text-sm font-bold text-white">{match.teamA?.name || 'TBD'}</span>
+                          <span className="block text-[9px] uppercase tracking-wider text-slate-500">#{match.teamA?.tag || '---'}</span>
+                        </span>
+                      </div>
+                      <span className="font-display text-xs font-black tracking-[0.2em] text-slate-600">VS</span>
+                      <div className="flex min-w-0 items-center justify-end gap-2.5 text-right">
+                        <span className="min-w-0">
+                          <span className="block truncate text-sm font-bold text-white">{match.teamB?.name || 'TBD'}</span>
+                          <span className="block text-[9px] uppercase tracking-wider text-slate-500">#{match.teamB?.tag || '---'}</span>
+                        </span>
+                        {match.teamB?.logo ? (
+                          <img src={match.teamB.logo} alt="" className="h-9 w-9 shrink-0 rounded-md border border-white/10 object-cover" />
+                        ) : (
+                          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-md border border-white/10 bg-white/[0.04] font-display text-[10px] font-black text-white">
+                            {match.teamB?.tag?.slice(0, 2) || 'TBD'}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.06] pt-3 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+                      <span className="inline-flex items-center gap-1.5">
+                        <CalendarDays className="h-3.5 w-3.5 text-[#7fb3ff]" />
+                        {when ? `${when.date} · ${when.time}` : `Round ${match.roundNumber}`}
+                      </span>
+                      <span>{match.venue || 'Venue TBD'}</span>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          ) : (
+            <div data-scroll-reveal className="esports-card mt-8 flex flex-col items-center gap-3 px-6 py-8 text-center sm:flex-row sm:justify-between sm:text-left">
+              <div>
+                <p className="esports-eyebrow">Match Center</p>
+                <h3 className="esports-h2 mt-2 text-base tracking-[0.12em]">NO UPCOMING FIXTURES</h3>
+                <p className="mt-1 max-w-md text-sm text-slate-400">
+                  Fixtures appear here as soon as organizers publish the schedule.
+                </p>
+              </div>
+              <Link
+                to="/intramurals/schedule"
+                className="esports-btn inline-flex shrink-0 items-center gap-2 border border-[rgba(30,99,255,0.5)] bg-[rgba(30,99,255,0.1)] px-5 py-2.5 text-white hover:bg-[rgba(30,99,255,0.2)]"
+              >
+                VIEW SCHEDULE <ChevronRight className="h-4 w-4" />
+              </Link>
+            </div>
+          )}
+        </div>
+      </section>
+
       {/* 5. OUR GAMES — large feature tiles */}
       <section id="games" className="relative scroll-mt-24 overflow-hidden border-b border-[rgba(148,163,184,0.14)] bg-[#040918]">
         <div className="relative mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8">
@@ -367,6 +517,105 @@ export default function LandingPage() {
               </div>
             </article>
           </div>
+        </div>
+      </section>
+
+      {/* 5b. FEATURED TEAMS — top squads from live standings */}
+      <section id="featured-teams" className="relative scroll-mt-24 overflow-hidden border-b border-[rgba(148,163,184,0.14)]">
+        <div className="relative mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8">
+          <div data-scroll-reveal className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p className="esports-eyebrow">Squads to watch</p>
+              <h2 className="esports-h2 mt-2 text-2xl sm:text-3xl">FEATURED TEAMS</h2>
+              <p className="mt-2 max-w-lg text-sm text-slate-400">
+                The top-ranked programs from the live standings, with every roster verified by
+                organizers.
+              </p>
+            </div>
+            <Link
+              to="/teams"
+              className="esports-btn inline-flex items-center gap-2 border border-white/15 px-4 py-2.5 text-slate-200 hover:border-[#1e63ff] hover:text-white"
+            >
+              EXPLORE ALL TEAMS <ArrowUpRight className="h-4 w-4" />
+            </Link>
+          </div>
+
+          {featuredTeams.length ? (
+            <div data-scroll-reveal className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {featuredTeams.map((pick) => {
+                const team = pick.team;
+                const activeRoster = (team.players || []).filter((player) => player.active !== false);
+                return (
+                  <Link
+                    key={team.id}
+                    to={`/team/${team.id}`}
+                    className="esports-card group relative flex flex-col overflow-hidden p-5 transition hover:border-[rgba(30,99,255,0.5)]"
+                  >
+                    <div className="absolute inset-x-0 top-0 h-0.5 bg-[#1e63ff]" aria-hidden="true" />
+                    <div className="flex items-start justify-between gap-2">
+                      {team.logo ? (
+                        <img
+                          src={team.logo}
+                          alt=""
+                          className="h-14 w-14 rounded-lg border border-white/10 bg-[#0b1220] object-cover"
+                        />
+                      ) : (
+                        <span className="grid h-14 w-14 place-items-center rounded-lg border border-white/10 bg-[#0b1220] font-display text-xs font-black text-[#8ed8ff]">
+                          {team.tag?.slice(0, 3) || 'TM'}
+                        </span>
+                      )}
+                      <span className="rounded border border-white/10 bg-white/[0.03] px-2 py-1 font-display text-[9px] font-bold uppercase tracking-[0.16em] text-[#8ed8ff]">
+                        {gameShort(pick.game)}
+                      </span>
+                    </div>
+                    <h3 className="mt-4 truncate font-display text-base font-black text-white">{team.name}</h3>
+                    <p className="mt-0.5 truncate text-[10px] uppercase tracking-wider text-slate-500">
+                      #{team.tag} · {team.department || 'UC Banilad'}
+                    </p>
+                    <div className="mt-4 grid grid-cols-3 gap-2 border-t border-white/[0.07] pt-3 text-center">
+                      <span>
+                        <span className="block font-mono text-sm font-black text-white">
+                          {pick.wins ?? '—'}
+                        </span>
+                        <span className="block text-[8px] font-bold uppercase tracking-wider text-slate-500">Wins</span>
+                      </span>
+                      <span>
+                        <span className="block font-mono text-sm font-black text-white">
+                          {pick.points ?? '—'}
+                        </span>
+                        <span className="block text-[8px] font-bold uppercase tracking-wider text-slate-500">Points</span>
+                      </span>
+                      <span>
+                        <span className="block font-mono text-sm font-black text-white">
+                          {activeRoster.length}
+                        </span>
+                        <span className="block text-[8px] font-bold uppercase tracking-wider text-slate-500">Roster</span>
+                      </span>
+                    </div>
+                    <span className="mt-4 inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-[#8ed8ff] transition group-hover:text-white">
+                      View team <ChevronRight className="h-3 w-3" />
+                    </span>
+                  </Link>
+                );
+              })}
+            </div>
+          ) : (
+            <div data-scroll-reveal className="esports-card mt-8 flex flex-col items-center gap-3 px-6 py-8 text-center sm:flex-row sm:justify-between sm:text-left">
+              <div>
+                <p className="esports-eyebrow">Rosters</p>
+                <h3 className="esports-h2 mt-2 text-base tracking-[0.12em]">TEAMS ARE BEING VERIFIED</h3>
+                <p className="mt-1 max-w-md text-sm text-slate-400">
+                  Approved squads will be featured here as soon as registrations are finalized.
+                </p>
+              </div>
+              <Link
+                to="/register"
+                className="esports-btn inline-flex shrink-0 items-center gap-2 border border-[rgba(30,99,255,0.5)] bg-[rgba(30,99,255,0.1)] px-5 py-2.5 text-white hover:bg-[rgba(30,99,255,0.2)]"
+              >
+                REGISTER TEAM <ChevronRight className="h-4 w-4" />
+              </Link>
+            </div>
+          )}
         </div>
       </section>
 
@@ -449,6 +698,54 @@ export default function LandingPage() {
         </div>
       </section>
 
+      {/* 9b. LATEST NEWS — live announcements feed */}
+      <section id="news" className="relative scroll-mt-24 overflow-hidden border-b border-[rgba(148,163,184,0.14)] bg-[#040918]">
+        <div className="relative mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8">
+          <div data-scroll-reveal className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p className="esports-eyebrow">Newsroom</p>
+              <h2 className="esports-h2 mt-2 text-2xl sm:text-3xl">LATEST NEWS</h2>
+              <p className="mt-2 max-w-lg text-sm text-slate-400">
+                Official announcements, schedule updates and stories from the intramurals.
+              </p>
+            </div>
+            <Link
+              to="/news"
+              className="esports-btn inline-flex items-center gap-2 border border-white/15 px-4 py-2.5 text-slate-200 hover:border-[#1e63ff] hover:text-white"
+            >
+              ALL NEWS <ArrowUpRight className="h-4 w-4" />
+            </Link>
+          </div>
+
+          {latestNews.length ? (
+            <div data-scroll-reveal className="mt-8 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+              {latestNews.map((announcement) => (
+                <AnnouncementCard key={announcement.id} announcement={announcement} />
+              ))}
+            </div>
+          ) : (
+            <div data-scroll-reveal className="esports-card mt-8 flex flex-col items-center gap-3 px-6 py-8 text-center sm:flex-row sm:justify-between sm:text-left">
+              <div className="flex items-start gap-3 text-left">
+                <Newspaper className="mt-1 h-5 w-5 shrink-0 text-[#7fb3ff]" />
+                <div>
+                  <p className="esports-eyebrow">Newsroom</p>
+                  <h3 className="esports-h2 mt-2 text-base tracking-[0.12em]">NO ANNOUNCEMENTS YET</h3>
+                  <p className="mt-1 max-w-md text-sm text-slate-400">
+                    Official updates will appear here once organizers publish them.
+                  </p>
+                </div>
+              </div>
+              <Link
+                to="/news"
+                className="esports-btn inline-flex shrink-0 items-center gap-2 border border-[rgba(30,99,255,0.5)] bg-[rgba(30,99,255,0.1)] px-5 py-2.5 text-white hover:bg-[rgba(30,99,255,0.2)]"
+              >
+                <Megaphone className="h-4 w-4" /> VISIT NEWS
+              </Link>
+            </div>
+          )}
+        </div>
+      </section>
+
       {/* 10. HALL OF CHAMPIONS placeholder banner */}
       <section className="relative overflow-hidden border-b border-[rgba(148,163,184,0.14)] bg-[#040918]">
         <div className="hero-atmosphere absolute inset-0" aria-hidden="true" />
@@ -475,6 +772,12 @@ export default function LandingPage() {
           <div data-scroll-reveal>
             <p className="esports-eyebrow">Need to know</p>
             <h2 className="esports-h2 mt-2 text-xl sm:text-2xl">FAQ</h2>
+            <Link
+              to="/faq"
+              className="mt-3 inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-[#8ed8ff] hover:text-white"
+            >
+              All questions &amp; answers <ChevronRight className="h-3.5 w-3.5" />
+            </Link>
           </div>
           <div data-scroll-reveal className="esports-card divide-y divide-white/5 px-5">
             {FAQ_ITEMS.map((item) => (
@@ -522,8 +825,12 @@ export default function LandingPage() {
             <Link to="/teams" className="hover:text-white">TEAMS</Link>
             <Link to="/players" className="hover:text-white">PLAYERS</Link>
             <Link to="/intramurals" className="hover:text-white">INTRAMURALS</Link>
-            <button type="button" onClick={() => scrollToSection('faq')} className="hover:text-white">FAQ</button>
-            <button type="button" onClick={() => scrollToSection('contact')} className="hover:text-white">CONTACT</button>
+            <Link to="/courses" className="hover:text-white">COURSES</Link>
+            <Link to="/news" className="hover:text-white">NEWS</Link>
+            <Link to="/rules" className="hover:text-white">RULES</Link>
+            <Link to="/about" className="hover:text-white">ABOUT</Link>
+            <Link to="/faq" className="hover:text-white">FAQ</Link>
+            <Link to="/contact" className="hover:text-white">CONTACT</Link>
           </nav>
         </div>
       </footer>

@@ -12,11 +12,32 @@ service cloud.firestore {
       allow write: if isOrganizer();
     }
 
-    // Public OIC registration intake: anyone may submit (create),
-    // but only organizers can read, verify, approve, or reject.
+    // Public OIC registration intake: anyone may submit (create), but only
+    // organizers can read, verify, approve, or reject. Submissions must start
+    // pending and carry the minimum fields the registration desk relies on.
     match /registrations/{registrationId} {
-      allow create: if true;
+      allow create: if request.resource.data.status == 'pending'
+        && request.resource.data.teamName is string
+        && request.resource.data.teamName.size() > 0
+        && request.resource.data.game is string
+        && request.resource.data.game in ['mlbb', 'valorant']
+        && request.resource.data.department is string
+        && request.resource.data.roster is list
+        && request.resource.data.roster.size() >= 5;
       allow read, update, delete: if isOrganizer();
+    }
+
+    // Participating courses. Public directory, organizer-managed.
+    match /courses/{courseId} {
+      allow read: if true;
+      allow create, update, delete: if isOrganizer();
+    }
+
+    // News and announcements. Published posts are public; drafts are only
+    // visible to organizers.
+    match /announcements/{announcementId} {
+      allow read: if (resource.data.published == true) || isOrganizer();
+      allow create, update, delete: if isOrganizer();
     }
 
     match /organizers/{uid} {
