@@ -1,13 +1,13 @@
-export const SITE_NAME = 'Webmasters Esports Banilad';
+export const SITE_NAME = 'WEBMASTERS ESPORTS BANILAD';
 
 export const DEFAULT_DESCRIPTION =
-  'Official esports organization of University of Cebu – Banilad. Follow intramurals fixtures, teams, standings, courses, news and sponsors for Mobile Legends: Bang Bang and Valorant.';
+  'WEBMASTERS ESPORTS BANILAD is the official esports organization of University of Cebu – Banilad. Follow intramurals fixtures, teams, standings, courses, news and sponsors for Mobile Legends: Bang Bang and Valorant.';
 
 export const DEFAULT_OG_IMAGE = {
   url: '/images/backgrounds/match-standings-background-optimized.jpg',
   width: 1200,
   height: 630,
-  alt: 'Webmasters Esports Banilad intramurals arena backdrop',
+  alt: 'WEBMASTERS ESPORTS BANILAD intramurals arena backdrop',
 };
 
 // Uses the deployment-provided site URL. No production domain is hardcoded:
@@ -77,7 +77,7 @@ export function buildPageMetadata({
 export function buildAdminMetadata({ title, description }) {
   return {
     title,
-    description: description || `${title} for Webmasters Esports Banilad organizers.`,
+    description: description || `${title} for WEBMASTERS ESPORTS BANILAD organizers.`,
     robots: {
       index: false,
       follow: false,

@@ -3,7 +3,7 @@ import { buildAdminMetadata } from '../../src/lib/seo';
 
 export const metadata = buildAdminMetadata({
   title: "Organizer Sign In",
-  description: "Secure organizer sign-in for the Webmasters Esports Banilad admin dashboard.",
+  description: "Secure organizer sign-in for the WEBMASTERS ESPORTS BANILAD admin dashboard.",
 });
 
 export default function Page() {

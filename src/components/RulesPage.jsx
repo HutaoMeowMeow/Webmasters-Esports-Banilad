@@ -10,7 +10,7 @@ export default function RulesPage() {
         eyebrow="Intramurals · Official Rulebook"
         title="TOURNAMENT"
         accent="RULES"
-        description="Eligibility, match format, scheduling, results and conduct for the Webmasters Intramurals. Organizer rulings are final."
+        description="Eligibility, match format, scheduling, results and conduct for the WEBMASTERS ESPORTS BANILAD Intramurals. Organizer rulings are final."
         actions={
           <>
             <Link

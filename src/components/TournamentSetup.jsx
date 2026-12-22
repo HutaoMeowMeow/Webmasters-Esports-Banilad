@@ -68,7 +68,7 @@ export default function TournamentSetup() {
 
   const [formData, setFormData] = useState(() => ({
     tournamentName: tournament?.name || 'UCB Intramurals 2026 Esports Championship',
-    organizerName: tournament?.organizer || 'UCB Supreme Student Council & Webmasters Esports',
+    organizerName: tournament?.organizer || 'UCB Supreme Student Council & WEBMASTERS ESPORTS BANILAD',
     tournamentDate: tournament?.date || formatLocalDateInput(tournamentStartTime) || '2026-10-15',
     startTime: formatLocalTimeInput(tournamentStartTime) || '09:00',
     numTeams: Math.max(2, teams.length || tournament?.expectedTeams || 12),

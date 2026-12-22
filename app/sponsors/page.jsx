@@ -3,7 +3,7 @@ import { buildPageMetadata } from '../../src/lib/seo';
 
 export const metadata = buildPageMetadata({
   title: "Official Sponsors & Partners",
-  description: "Meet the official sponsors and partners supporting Webmasters Esports Banilad, campus esports and the University of Cebu – Banilad intramurals.",
+  description: "Meet the official sponsors and partners supporting WEBMASTERS ESPORTS BANILAD, campus esports and the University of Cebu – Banilad intramurals.",
   path: "/sponsors",
 });
 

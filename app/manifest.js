@@ -3,7 +3,7 @@ import { SITE_NAME } from '../src/lib/seo';
 export default function manifest() {
   return {
     name: SITE_NAME,
-    short_name: 'WEBMASTERS',
+    short_name: 'WEBMASTERS ESPORTS BANILAD',
     description:
       'Official esports organization of University of Cebu – Banilad. Intramurals fixtures, standings, teams, news and sponsors.',
     start_url: '/',

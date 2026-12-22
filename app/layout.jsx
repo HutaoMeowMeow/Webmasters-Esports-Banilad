@@ -18,8 +18,8 @@ export const metadata = {
   applicationName: SITE_NAME,
   generator: 'Next.js',
   referrer: 'origin-when-cross-origin',
-  creator: 'Webmasters Esports Banilad',
-  publisher: 'Webmasters Esports Banilad',
+  creator: SITE_NAME,
+  publisher: SITE_NAME,
   icons: {
     icon: [{ url: '/images/logo/logo-optimized.png', type: 'image/png' }],
     shortcut: ['/images/logo/logo-optimized.png'],
@@ -60,8 +60,7 @@ function JsonLd() {
       {
         '@type': 'SportsOrganization',
         '@id': `${siteUrl}/#organization`,
-        name: 'Webmasters Esports Banilad',
-        alternateName: 'WEBMASTERS Esports',
+        name: SITE_NAME,
         url: siteUrl,
         logo: `${siteUrl}/images/logo/logo-optimized.png`,
         description: DEFAULT_DESCRIPTION,

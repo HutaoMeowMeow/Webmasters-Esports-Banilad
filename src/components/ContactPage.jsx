@@ -45,7 +45,7 @@ export default function ContactPage() {
         eyebrow="Info · Contact"
         title="REACH THE"
         accent="ORGANIZERS"
-        description="Official Webmasters Esports Banilad channels for announcements, registration support, match disputes and partnerships."
+        description="Official WEBMASTERS ESPORTS BANILAD channels for announcements, registration support, match disputes and partnerships."
       />
 
       <div className="mx-auto max-w-6xl space-y-10 px-4 py-8 sm:px-6 lg:px-8">

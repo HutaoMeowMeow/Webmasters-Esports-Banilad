@@ -53,7 +53,7 @@ export default function NewsAdminPage() {
   const { announcements, loading, error, configured } = useAnnouncements({ publishedOnly: false });
   const { user } = useSupabaseAuth();
   const toast = useToast();
-  const defaultAuthor = user?.email || 'Webmasters Esports';
+  const defaultAuthor = user?.email || 'WEBMASTERS ESPORTS BANILAD';
   const [form, setForm] = useState(() => emptyForm(defaultAuthor));
   const [editingId, setEditingId] = useState(null);
   const [saving, setSaving] = useState(false);

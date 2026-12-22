@@ -3,7 +3,7 @@ import { buildPageMetadata } from '../../../src/lib/seo';
 
 export const metadata = buildPageMetadata({
   title: "Intramurals Results",
-  description: "Verified Intramurals 2026 match results and final scores for Mobile Legends: Bang Bang and Valorant, published by Webmasters Esports organizers.",
+  description: "Verified Intramurals 2026 match results and final scores for Mobile Legends: Bang Bang and Valorant, published by WEBMASTERS ESPORTS BANILAD organizers.",
   path: "/intramurals/results",
 });
 

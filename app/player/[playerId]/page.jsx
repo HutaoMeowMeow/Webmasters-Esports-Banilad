@@ -26,8 +26,8 @@ export async function generateMetadata({ params }) {
       ? 'Player Profile — Roster & Team Details'
       : `${name}${ign ? ` (${ign})` : ''} — Player Profile`,
     description: fallback
-      ? "View this player's team roster profile, role, in-game name and team details in the Webmasters Esports Banilad Intramurals."
-      : `View ${name}'s team roster profile, role, in-game name and team details in the Webmasters Esports Banilad Intramurals.`,
+      ? "View this player's team roster profile, role, in-game name and team details in the WEBMASTERS ESPORTS BANILAD Intramurals."
+      : `View ${name}'s team roster profile, role, in-game name and team details in the WEBMASTERS ESPORTS BANILAD Intramurals.`,
     path: `/player/${encodeURIComponent(playerId)}`,
   });
 }

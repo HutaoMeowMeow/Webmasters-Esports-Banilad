@@ -18,8 +18,8 @@ export async function generateMetadata({ params }) {
   return buildPageMetadata({
     title: fallback ? 'Team Profile — Roster & Match History' : `${name} — Team Roster & Match History`,
     description: fallback
-      ? 'Official team roster, season record, match history and standings for this team in the Webmasters Esports Banilad Intramurals.'
-      : `Official team roster, season record, match history and standings for ${name} in the Webmasters Esports Banilad Intramurals.`,
+      ? 'Official team roster, season record, match history and standings for this team in the WEBMASTERS ESPORTS BANILAD Intramurals.'
+      : `Official team roster, season record, match history and standings for ${name} in the WEBMASTERS ESPORTS BANILAD Intramurals.`,
     path: `/team/${encodeURIComponent(teamId)}`,
   });
 }

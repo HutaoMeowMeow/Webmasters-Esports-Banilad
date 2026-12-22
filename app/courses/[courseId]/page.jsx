@@ -32,7 +32,7 @@ export async function generateMetadata({ params }) {
     title: `${name} — Esports Teams & Player Roster`,
     description:
       description ||
-      `Meet the ${name} esports teams and player roster competing in the Webmasters Esports Banilad Intramurals 2026.`,
+      `Meet the ${name} esports teams and player roster competing in the WEBMASTERS ESPORTS BANILAD Intramurals 2026.`,
     path: `/courses/${encodeURIComponent(courseKey)}`,
   });
 }

@@ -208,7 +208,7 @@ export default function LandingPage() {
             <span className="relative inline-block">
               <img
                 src="/images/logo/logo-optimized.png"
-                alt="Webmasters Esports Banilad crest"
+                alt="WEBMASTERS ESPORTS BANILAD crest"
                 className="block h-28 w-auto object-contain md:h-36 wm-crest-glow"
               />
               <span className="absolute -inset-4 -z-10 rounded-full bg-[rgba(30,99,255,0.14)] blur-3xl" aria-hidden="true" />
@@ -686,7 +686,7 @@ export default function LandingPage() {
             BUILT FOR CAMPUS COMPETITION
           </h2>
           <p data-scroll-reveal className="mt-3 max-w-2xl text-sm leading-relaxed text-slate-400">
-            WEBMASTERS Esports Banilad brings students together through competitive gaming, teamwork, school spirit, and esports.
+            WEBMASTERS ESPORTS BANILAD brings students together through competitive gaming, teamwork, school spirit, and esports.
           </p>
           <div className="mt-8 grid gap-4 md:grid-cols-3">
             {PILLARS.map((p) => (

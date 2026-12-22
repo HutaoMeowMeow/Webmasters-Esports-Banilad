@@ -14,5 +14,5 @@ export const UC_DEPARTMENTS = [
   { name: 'Senior High School Department', tag: 'SHS' },
 ];
 
-// Official Webmasters Esports Discord server (also linked in the site header).
+// Official WEBMASTERS ESPORTS BANILAD Discord server (also linked in the site header).
 export const DISCORD_INVITE_URL = 'https://discord.gg/kJvXfFTs8s';

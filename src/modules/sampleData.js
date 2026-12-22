@@ -3,7 +3,7 @@
  */
 export const SAMPLE_TOURNAMENT = {
   name: 'UCB Intramurals 2026 Esports Championship',
-  organizer: 'UCB Supreme Student Council & Webmasters Esports',
+  organizer: 'UCB Supreme Student Council & WEBMASTERS ESPORTS BANILAD',
   date: '2026-10-15',
   format: 'single-round-robin',
   expectedTeams: 12,

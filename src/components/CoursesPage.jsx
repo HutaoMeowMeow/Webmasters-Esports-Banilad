@@ -51,7 +51,7 @@ export default function CoursesPage() {
         eyebrow="Community · Participating Courses"
         title="UC BANILAD"
         accent="COURSES"
-        description="Every college competing in the Webmasters Intramurals. Course pages track registered squads, active players and title participation from live tournament data."
+        description="Every college competing in the WEBMASTERS ESPORTS BANILAD Intramurals. Course pages track registered squads, active players and title participation from live tournament data."
       />
 
       <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">

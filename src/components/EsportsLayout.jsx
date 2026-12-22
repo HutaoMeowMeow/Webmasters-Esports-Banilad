@@ -249,7 +249,7 @@ export default function EsportsLayout({ children }) {
                   <div className="grid h-9 w-9 sm:h-10 sm:w-10 shrink-0 place-items-center">
                     <img
                       src="/images/logo/logo-optimized.png"
-                      alt="Webmasters Esports crest"
+                      alt="WEBMASTERS ESPORTS BANILAD crest"
                       className="h-9 w-9 sm:h-10 sm:w-10 bg-transparent object-contain wm-crest-glow"
                     />
                   </div>

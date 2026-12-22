@@ -50,7 +50,7 @@ export default function AboutPage() {
             <h2 className="esports-h2 mt-2 text-xl sm:text-2xl">COMPETE. CONQUER. REPRESENT.</h2>
             <div className="mt-4 space-y-3 text-sm leading-relaxed text-slate-400">
               <p>
-                WEBMASTERS Esports Banilad organizes the campus intramurals for Mobile Legends: Bang
+                WEBMASTERS ESPORTS BANILAD organizes the campus intramurals for Mobile Legends: Bang
                 Bang and Valorant, giving every college a stage to compete under its own banner.
               </p>
               <p>

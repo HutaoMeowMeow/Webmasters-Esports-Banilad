@@ -8,7 +8,7 @@ import { useSponsors } from '../hooks/useSponsors';
 import PageHero from './ui/PageHero';
 
 const LOGO_STANDARDS = [
-  'Only official sponsors of WEBMASTERS ESPORTS are listed here.',
+  'Only official sponsors of WEBMASTERS ESPORTS BANILAD are listed here.',
   'Logos are uploaded by the organizers through the admin dashboard.',
   'Accepted logo files: PNG, JPG, JPEG or WebP.',
   'Logos keep their original aspect ratio and are never stretched.',
@@ -134,14 +134,14 @@ export default function SponsorsPage() {
               </span>
               <h3 className="esports-h2 mt-4 text-sm tracking-[0.14em]">NO SPONSORS PUBLISHED YET</h3>
               <p className="mt-2 max-w-md text-sm leading-relaxed text-slate-400">
-                Official WEBMASTERS ESPORTS sponsors will appear here as soon as the organizers
+                Official WEBMASTERS ESPORTS BANILAD sponsors will appear here as soon as the organizers
                 publish them. Check back soon or follow our channels for partner announcements.
               </p>
             </div>
           ) : null}
 
           <p className="mt-4 text-[11px] leading-relaxed text-slate-500">
-            Only official partners of WEBMASTERS ESPORTS are listed. Partner logos are managed by
+            Only official partners of WEBMASTERS ESPORTS BANILAD are listed. Partner logos are managed by
             the organizing team and shown at their original proportions.
           </p>
         </section>
@@ -215,7 +215,7 @@ export default function SponsorsPage() {
               <ShieldCheck className="h-4 w-4 text-[#7fb3ff]" /> Official partnership only
             </p>
             <p className="mt-1">
-              WEBMASTERS ESPORTS publishes only its own confirmed sponsors. Unsolicited or
+              WEBMASTERS ESPORTS BANILAD publishes only its own confirmed sponsors. Unsolicited or
               unapproved logos are not shown, and partners are never listed under another
               organization&apos;s name.
             </p>

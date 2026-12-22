@@ -307,7 +307,7 @@ export default function SponsorsAdminPage() {
           </p>
           <h1 className="mt-1 font-display text-2xl font-black tracking-tight text-white">SPONSORS</h1>
           <p className="mt-1 text-xs text-slate-400">
-            Manage the official WEBMASTERS ESPORTS sponsors shown on the public Sponsors page. Only
+            Manage the official WEBMASTERS ESPORTS BANILAD sponsors shown on the public Sponsors page. Only
             active sponsors appear publicly.
           </p>
         </div>

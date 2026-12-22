@@ -6,7 +6,7 @@ export async function generateMetadata({ params }) {
   const { newsId } = await params;
   let title = 'News & Announcement';
   let description =
-    'Official announcement and tournament update from Webmasters Esports Banilad.';
+    'Official announcement and tournament update from WEBMASTERS ESPORTS BANILAD.';
   let image;
   let publishedTime;
   let modifiedTime;

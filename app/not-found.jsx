@@ -2,7 +2,7 @@ import Link from 'next/link';
 
 export const metadata = {
   title: 'Page Not Found',
-  description: 'The requested page could not be found on Webmasters Esports Banilad.',
+  description: 'The requested page could not be found on WEBMASTERS ESPORTS BANILAD.',
   robots: { index: false, follow: false },
 };
 

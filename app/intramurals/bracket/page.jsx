@@ -3,7 +3,7 @@ import { buildPageMetadata } from '../../../src/lib/seo';
 
 export const metadata = buildPageMetadata({
   title: "Intramurals Playoff Bracket",
-  description: "Follow the Intramurals 2026 playoff bracket as the top MLBB and Valorant teams advance toward the Webmasters grand finals.",
+  description: "Follow the Intramurals 2026 playoff bracket as the top MLBB and Valorant teams advance toward the WEBMASTERS ESPORTS BANILAD grand finals.",
   path: "/intramurals/bracket",
 });
 

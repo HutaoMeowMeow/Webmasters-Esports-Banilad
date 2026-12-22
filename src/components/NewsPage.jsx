@@ -37,7 +37,7 @@ export default function NewsPage() {
         eyebrow="Newsroom · Official Updates"
         title="LATEST"
         accent="NEWS"
-        description="Announcements, tournament updates, match highlights and intramural news published by the Webmasters Esports organizers."
+        description="Announcements, tournament updates, match highlights and intramural news published by the WEBMASTERS ESPORTS BANILAD organizers."
       />
 
       <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
