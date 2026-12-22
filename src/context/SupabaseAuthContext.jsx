@@ -1,3 +1,5 @@
+'use client';
+
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { supabase, isSupabaseReady } from '../lib/supabase';
 import { profileService, authService } from '../services/authService';

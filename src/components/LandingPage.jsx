@@ -1,6 +1,8 @@
+'use client';
+
 import { useEffect, useMemo, useRef } from 'react';
 import { ArrowUpRight, CalendarDays, ChevronDown, ChevronRight, Crown, Flag, Gamepad2, Handshake, Megaphone, Newspaper, Swords, Trophy, Users } from 'lucide-react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import Link from 'next/link';
 import { useTournament } from '../context/TournamentContext';
 import { useAnnouncements } from '../hooks/useAnnouncements';
 import { gameShort } from '../modules/games';
@@ -54,8 +56,6 @@ export default function LandingPage() {
     tournamentStartTime,
   } = useTournament();
   const { announcements } = useAnnouncements();
-  const location = useLocation();
-  const navigate = useNavigate();
   const pageRef = useRef(null);
 
   useEffect(() => {
@@ -86,14 +86,17 @@ export default function LandingPage() {
   }, []);
 
   useEffect(() => {
-    const sectionId = location.state?.scrollToSection;
+    const params = new URLSearchParams(window.location.search);
+    const sectionId = params.get('section');
     if (!sectionId) return undefined;
     const frame = window.requestAnimationFrame(() => {
       scrollToSection(sectionId);
-      navigate('/', { replace: true, state: null });
+      params.delete('section');
+      const query = params.toString();
+      window.history.replaceState(null, '', `${window.location.pathname}${query ? `?${query}` : ''}`);
     });
     return () => window.cancelAnimationFrame(frame);
-  }, [location.state, navigate]);
+  }, []);
 
   const featured = useMemo(() => {
     const mlbbSchedule = getScheduleForGame('mlbb') || [];
@@ -226,19 +229,19 @@ export default function LandingPage() {
           </p>
           <div data-scroll-reveal className="cta-stack mt-8 flex flex-wrap justify-center gap-3">
             <Link
-              to="/teams"
+              href="/teams"
               className="esports-btn inline-flex items-center gap-2 bg-[#1e63ff] px-7 py-3.5 text-white shadow-[0_10px_36px_-10px_rgba(30,99,255,0.7)] hover:bg-[#1d4ed8]"
             >
               <Users className="h-4 w-4" /> EXPLORE TEAMS
             </Link>
             <Link
-              to="/teams"
+              href="/teams"
               className="esports-btn inline-flex items-center gap-2 border border-white/20 bg-white/[0.04] px-7 py-3.5 text-white backdrop-blur hover:border-[#1e63ff]"
             >
               EXPLORE TEAMS <ChevronRight className="h-4 w-4" />
             </Link>
             <Link
-              to="/standings"
+              href="/standings"
               className="esports-btn inline-flex items-center gap-2 border border-white/20 bg-white/[0.04] px-7 py-3.5 text-white backdrop-blur hover:border-[#1e63ff]"
             >
               <Gamepad2 className="h-4 w-4 text-[#7fb3ff]" /> MATCH CENTER
@@ -335,7 +338,7 @@ export default function LandingPage() {
                     </div>
                   </div>
                   <Link
-                    to="/standings"
+                    href="/standings"
                     className="esports-btn inline-flex items-center justify-center gap-2 bg-[#1e63ff] px-5 py-3 text-white hover:bg-[#1d4ed8] lg:w-auto"
                   >
                     MATCH DETAILS <ChevronRight className="h-4 w-4" />
@@ -357,7 +360,7 @@ export default function LandingPage() {
                     <p className="mt-1 max-w-md text-sm text-slate-400">Official match schedules will appear here once available.</p>
                   </div>
                   <Link
-                    to="/standings"
+                    href="/standings"
                     className="esports-btn inline-flex shrink-0 items-center gap-2 border border-[rgba(30,99,255,0.5)] bg-[rgba(30,99,255,0.1)] px-5 py-2.5 text-white hover:bg-[rgba(30,99,255,0.2)]"
                   >
                     VIEW MATCH CENTER <ChevronRight className="h-4 w-4" />
@@ -382,7 +385,7 @@ export default function LandingPage() {
               </p>
             </div>
             <Link
-              to="/standings"
+              href="/standings"
               className="esports-btn inline-flex items-center gap-2 border border-white/15 px-4 py-2.5 text-slate-200 hover:border-[#1e63ff] hover:text-white"
             >
               MATCH CENTER <ArrowUpRight className="h-4 w-4" />
@@ -457,7 +460,7 @@ export default function LandingPage() {
                 </p>
               </div>
               <Link
-                to="/intramurals/schedule"
+                href="/intramurals/schedule"
                 className="esports-btn inline-flex shrink-0 items-center gap-2 border border-[rgba(30,99,255,0.5)] bg-[rgba(30,99,255,0.1)] px-5 py-2.5 text-white hover:bg-[rgba(30,99,255,0.2)]"
               >
                 VIEW SCHEDULE <ChevronRight className="h-4 w-4" />
@@ -488,10 +491,10 @@ export default function LandingPage() {
                 <p className="mt-2 font-display text-xs tracking-[0.3em] text-slate-300">MOBILE LEGENDS: BANG BANG</p>
                 <p className="mt-4 max-w-sm text-sm leading-relaxed text-slate-400">Fast rotations, objective control and explosive teamfights on the campus stage.</p>
                 <div className="mt-6 flex flex-wrap gap-2">
-                  <Link to="/standings" className="esports-btn inline-flex items-center gap-2 bg-[#1e63ff] px-5 py-2.5 text-white hover:bg-[#1d4ed8]">
+                  <Link href="/standings" className="esports-btn inline-flex items-center gap-2 bg-[#1e63ff] px-5 py-2.5 text-white hover:bg-[#1d4ed8]">
                     VIEW MATCHES <ChevronRight className="h-4 w-4" />
                   </Link>
-                  <Link to="/teams" className="esports-btn inline-flex items-center gap-2 border border-white/15 px-5 py-2.5 text-slate-200 hover:border-[#00e5ff] hover:text-white">
+                  <Link href="/teams" className="esports-btn inline-flex items-center gap-2 border border-white/15 px-5 py-2.5 text-slate-200 hover:border-[#00e5ff] hover:text-white">
                     TEAMS
                   </Link>
                 </div>
@@ -507,10 +510,10 @@ export default function LandingPage() {
                 <p className="mt-2 font-display text-xs tracking-[0.3em] text-slate-300">PRECISION · UTILITY · CLUTCH</p>
                 <p className="mt-4 max-w-sm text-sm leading-relaxed text-slate-400">Disciplined executes, sharp utility usage and ice-cold retakes.</p>
                 <div className="mt-6 flex flex-wrap gap-2">
-                  <Link to="/standings" className="esports-btn inline-flex items-center gap-2 bg-[#1e63ff] px-5 py-2.5 text-white hover:bg-[#1d4ed8]">
+                  <Link href="/standings" className="esports-btn inline-flex items-center gap-2 bg-[#1e63ff] px-5 py-2.5 text-white hover:bg-[#1d4ed8]">
                     VIEW MATCHES <ChevronRight className="h-4 w-4" />
                   </Link>
-                  <Link to="/teams" className="esports-btn inline-flex items-center gap-2 border border-white/15 px-5 py-2.5 text-slate-200 hover:border-[#ff4655] hover:text-white">
+                  <Link href="/teams" className="esports-btn inline-flex items-center gap-2 border border-white/15 px-5 py-2.5 text-slate-200 hover:border-[#ff4655] hover:text-white">
                     TEAMS
                   </Link>
                 </div>
@@ -533,7 +536,7 @@ export default function LandingPage() {
               </p>
             </div>
             <Link
-              to="/teams"
+              href="/teams"
               className="esports-btn inline-flex items-center gap-2 border border-white/15 px-4 py-2.5 text-slate-200 hover:border-[#1e63ff] hover:text-white"
             >
               EXPLORE ALL TEAMS <ArrowUpRight className="h-4 w-4" />
@@ -548,7 +551,7 @@ export default function LandingPage() {
                 return (
                   <Link
                     key={team.id}
-                    to={`/team/${team.id}`}
+                    href={`/team/${team.id}`}
                     className="esports-card group relative flex flex-col overflow-hidden p-5 transition hover:border-[rgba(30,99,255,0.5)]"
                   >
                     <div className="absolute inset-x-0 top-0 h-0.5 bg-[#1e63ff]" aria-hidden="true" />
@@ -609,7 +612,7 @@ export default function LandingPage() {
                 </p>
               </div>
               <Link
-                to="/teams"
+                href="/teams"
                 className="esports-btn inline-flex shrink-0 items-center gap-2 border border-[rgba(30,99,255,0.5)] bg-[rgba(30,99,255,0.1)] px-5 py-2.5 text-white hover:bg-[rgba(30,99,255,0.2)]"
               >
                 VIEW TEAMS <ChevronRight className="h-4 w-4" />
@@ -640,7 +643,7 @@ export default function LandingPage() {
               { to: '/teams', label: 'TEAMS', desc: 'Explore competing squads.', icon: Users },
               { to: '/sponsors', label: 'SPONSORS', desc: 'Meet our official partners.', icon: Handshake },
             ].map((item) => (
-              <Link key={item.label} to={item.to} data-scroll-reveal className="esports-card group p-4">
+              <Link key={item.label} href={item.to} data-scroll-reveal className="esports-card group p-4">
                 <item.icon className="h-5 w-5 text-[#7fb3ff] transition group-hover:scale-110" />
                 <p className="mt-3 font-display text-xs font-black tracking-[0.16em] text-white">{item.label}</p>
                 <p className="mt-1 text-[11px] leading-relaxed text-slate-500">{item.desc}</p>
@@ -710,7 +713,7 @@ export default function LandingPage() {
               </p>
             </div>
             <Link
-              to="/news"
+              href="/news"
               className="esports-btn inline-flex items-center gap-2 border border-white/15 px-4 py-2.5 text-slate-200 hover:border-[#1e63ff] hover:text-white"
             >
               ALL NEWS <ArrowUpRight className="h-4 w-4" />
@@ -736,7 +739,7 @@ export default function LandingPage() {
                 </div>
               </div>
               <Link
-                to="/news"
+                href="/news"
                 className="esports-btn inline-flex shrink-0 items-center gap-2 border border-[rgba(30,99,255,0.5)] bg-[rgba(30,99,255,0.1)] px-5 py-2.5 text-white hover:bg-[rgba(30,99,255,0.2)]"
               >
                 <Megaphone className="h-4 w-4" /> VISIT NEWS
@@ -773,7 +776,7 @@ export default function LandingPage() {
             <p className="esports-eyebrow">Need to know</p>
             <h2 className="esports-h2 mt-2 text-xl sm:text-2xl">FAQ</h2>
             <Link
-              to="/faq"
+              href="/faq"
               className="mt-3 inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-[#8ed8ff] hover:text-white"
             >
               All questions &amp; answers <ChevronRight className="h-3.5 w-3.5" />
@@ -820,17 +823,17 @@ export default function LandingPage() {
             <p className="mt-1 text-[11px] text-slate-600">© 2026 WEBMASTERS ESPORTS BANILAD</p>
           </div>
           <nav className="flex flex-wrap items-start gap-x-5 gap-y-2 text-xs font-semibold text-slate-400" aria-label="Footer navigation">
-            <Link to="/" className="hover:text-white">HOME</Link>
-            <Link to="/standings" className="hover:text-white">MATCHES</Link>
-            <Link to="/teams" className="hover:text-white">TEAMS</Link>
-            <Link to="/intramurals" className="hover:text-white">INTRAMURALS</Link>
-            <Link to="/courses" className="hover:text-white">COURSES</Link>
-            <Link to="/sponsors" className="hover:text-white">SPONSORS</Link>
-            <Link to="/news" className="hover:text-white">NEWS</Link>
-            <Link to="/rules" className="hover:text-white">RULES</Link>
-            <Link to="/about" className="hover:text-white">ABOUT</Link>
-            <Link to="/faq" className="hover:text-white">FAQ</Link>
-            <Link to="/contact" className="hover:text-white">CONTACT</Link>
+            <Link href="/" className="hover:text-white">HOME</Link>
+            <Link href="/standings" className="hover:text-white">MATCHES</Link>
+            <Link href="/teams" className="hover:text-white">TEAMS</Link>
+            <Link href="/intramurals" className="hover:text-white">INTRAMURALS</Link>
+            <Link href="/courses" className="hover:text-white">COURSES</Link>
+            <Link href="/sponsors" className="hover:text-white">SPONSORS</Link>
+            <Link href="/news" className="hover:text-white">NEWS</Link>
+            <Link href="/rules" className="hover:text-white">RULES</Link>
+            <Link href="/about" className="hover:text-white">ABOUT</Link>
+            <Link href="/faq" className="hover:text-white">FAQ</Link>
+            <Link href="/contact" className="hover:text-white">CONTACT</Link>
           </nav>
         </div>
       </footer>

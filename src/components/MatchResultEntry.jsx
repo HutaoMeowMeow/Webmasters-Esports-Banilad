@@ -1,5 +1,7 @@
+'use client';
+
 import { useEffect, useState, useMemo } from 'react';
-import { Link } from 'react-router-dom';
+import Link from 'next/link';
 import {
   Trophy,
   X,
@@ -72,7 +74,7 @@ function PlayerKdaEditor({ team, rows, onChange, onAddPlayers }) {
       ) : (
         <div className="flex items-center justify-between gap-2 rounded-md border border-dashed border-[#303640] px-3 py-3">
           <span className="text-[10px] text-slate-500">No active roster members</span>
-          <Link to="/manage-teams" className="shrink-0 text-[10px] font-semibold text-sky-300 hover:text-sky-200">
+          <Link href="/manage-teams" className="shrink-0 text-[10px] font-semibold text-sky-300 hover:text-sky-200">
             Manage roster
           </Link>
         </div>

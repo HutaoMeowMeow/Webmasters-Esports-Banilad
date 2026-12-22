@@ -1,3 +1,5 @@
+'use client';
+
 import { useEffect, useState } from 'react';
 import { courseService } from '../services/courseService';
 
@@ -8,11 +10,11 @@ import { courseService } from '../services/courseService';
  */
 export function useCourses() {
   const [courses, setCourses] = useState([]);
-  const [loading, setLoading] = useState(Boolean(import.meta.env.VITE_SUPABASE_URL));
+  const [loading, setLoading] = useState(Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL));
   const [error, setError] = useState('');
 
   useEffect(() => {
-    if (!import.meta.env.VITE_SUPABASE_URL) {
+    if (!process.env.NEXT_PUBLIC_SUPABASE_URL) {
       setLoading(false);
       return undefined;
     }
@@ -31,5 +33,5 @@ export function useCourses() {
     );
   }, []);
 
-  return { courses, loading, error, configured: Boolean(import.meta.env.VITE_SUPABASE_URL) };
+  return { courses, loading, error, configured: Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL) };
 }

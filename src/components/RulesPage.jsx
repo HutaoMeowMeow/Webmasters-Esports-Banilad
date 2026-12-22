@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import Link from 'next/link';
 import { BookOpenCheck, ShieldAlert, Users } from 'lucide-react';
 import { RULE_SECTIONS } from '../modules/siteContent';
 import PageHero from './ui/PageHero';
@@ -14,13 +14,13 @@ export default function RulesPage() {
         actions={
           <>
             <Link
-              to="/teams"
+              href="/teams"
               className="esports-btn inline-flex items-center gap-2 bg-[#1e63ff] px-5 py-2.5 text-white hover:bg-[#1d4ed8]"
             >
               <Users className="h-4 w-4" /> EXPLORE TEAMS
             </Link>
             <Link
-              to="/faq"
+              href="/faq"
               className="esports-btn inline-flex items-center gap-2 border border-white/20 bg-white/[0.04] px-5 py-2.5 text-white hover:border-[#1e63ff]"
             >
               READ FAQ

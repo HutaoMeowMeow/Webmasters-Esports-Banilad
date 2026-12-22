@@ -1,5 +1,7 @@
+'use client';
+
 import { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import Link from 'next/link';
 import {
   AlertTriangle,
   CalendarClock,
@@ -35,7 +37,7 @@ function StatTile({ icon: Icon, label, value, hint, to }) {
     </>
   );
   return to ? (
-    <Link to={to} className="esports-card block p-4 transition hover:border-[rgba(30,99,255,0.45)]">
+    <Link href={to} className="esports-card block p-4 transition hover:border-[rgba(30,99,255,0.45)]">
       {inner}
     </Link>
   ) : (
@@ -117,7 +119,7 @@ export default function AdminDashboardPage() {
           </p>
         </div>
         <Link
-          to="/admin/matches"
+          href="/admin/matches"
           className="esports-btn inline-flex items-center gap-2 bg-[#1e63ff] px-4 py-2.5 text-white hover:bg-[#1d4ed8]"
         >
           <Swords className="h-4 w-4" /> MANAGE MATCHES
@@ -227,19 +229,19 @@ export default function AdminDashboardPage() {
             })}
           </div>
           <div className="mt-5 grid grid-cols-2 gap-2 border-t border-white/[0.07] pt-4">
-            <Link to="/admin/news" className="rounded-md border border-white/[0.08] bg-white/[0.02] px-3 py-2.5 text-[10px] font-bold uppercase tracking-wider text-slate-300 hover:border-[#1e63ff] hover:text-white">
+            <Link href="/admin/news" className="rounded-md border border-white/[0.08] bg-white/[0.02] px-3 py-2.5 text-[10px] font-bold uppercase tracking-wider text-slate-300 hover:border-[#1e63ff] hover:text-white">
               Publish news
             </Link>
-            <Link to="/admin/courses" className="rounded-md border border-white/[0.08] bg-white/[0.02] px-3 py-2.5 text-[10px] font-bold uppercase tracking-wider text-slate-300 hover:border-[#1e63ff] hover:text-white">
+            <Link href="/admin/courses" className="rounded-md border border-white/[0.08] bg-white/[0.02] px-3 py-2.5 text-[10px] font-bold uppercase tracking-wider text-slate-300 hover:border-[#1e63ff] hover:text-white">
               Edit courses
             </Link>
-            <Link to="/admin/sponsors" className="rounded-md border border-white/[0.08] bg-white/[0.02] px-3 py-2.5 text-[10px] font-bold uppercase tracking-wider text-slate-300 hover:border-[#1e63ff] hover:text-white">
+            <Link href="/admin/sponsors" className="rounded-md border border-white/[0.08] bg-white/[0.02] px-3 py-2.5 text-[10px] font-bold uppercase tracking-wider text-slate-300 hover:border-[#1e63ff] hover:text-white">
               Manage sponsors
             </Link>
-            <Link to="/schedule" className="rounded-md border border-white/[0.08] bg-white/[0.02] px-3 py-2.5 text-[10px] font-bold uppercase tracking-wider text-slate-300 hover:border-[#1e63ff] hover:text-white">
+            <Link href="/schedule" className="rounded-md border border-white/[0.08] bg-white/[0.02] px-3 py-2.5 text-[10px] font-bold uppercase tracking-wider text-slate-300 hover:border-[#1e63ff] hover:text-white">
               Generate schedule
             </Link>
-            <Link to="/access" className="rounded-md border border-white/[0.08] bg-white/[0.02] px-3 py-2.5 text-[10px] font-bold uppercase tracking-wider text-slate-300 hover:border-[#1e63ff] hover:text-white">
+            <Link href="/access" className="rounded-md border border-white/[0.08] bg-white/[0.02] px-3 py-2.5 text-[10px] font-bold uppercase tracking-wider text-slate-300 hover:border-[#1e63ff] hover:text-white">
               Manage access
             </Link>
           </div>
@@ -250,7 +252,7 @@ export default function AdminDashboardPage() {
             <h2 className="font-display text-xs font-black uppercase tracking-[0.2em] text-white">
               Next on the schedule
             </h2>
-            <Link to="/admin/matches" className="text-[10px] font-bold uppercase text-[#8ed8ff] hover:text-white">
+            <Link href="/admin/matches" className="text-[10px] font-bold uppercase text-[#8ed8ff] hover:text-white">
               View all
             </Link>
           </div>
@@ -290,7 +292,7 @@ export default function AdminDashboardPage() {
           <h2 className="font-display text-xs font-black uppercase tracking-[0.2em] text-white">
             Pending registration queue
           </h2>
-          <Link to="/registrations" className="text-[10px] font-bold uppercase text-[#8ed8ff] hover:text-white">
+          <Link href="/registrations" className="text-[10px] font-bold uppercase text-[#8ed8ff] hover:text-white">
             Review all
           </Link>
         </div>

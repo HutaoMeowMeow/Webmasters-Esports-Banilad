@@ -2,7 +2,7 @@ import { supabase, isSupabaseReady } from '../lib/supabase';
 
 const requireClient = () => {
   if (!isSupabaseReady() || !supabase) {
-    throw new Error('Supabase is not configured. Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY to .env.local.');
+    throw new Error('Supabase is not configured. Add NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY to .env.local.');
   }
   return supabase;
 };

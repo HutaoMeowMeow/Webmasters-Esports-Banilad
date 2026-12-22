@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import Link from 'next/link';
 
 /**
  * Shared public-page hero. Keeps every new page on the same CESAFI-inspired
@@ -37,7 +37,7 @@ export function HeroAction({ to, children, variant = 'primary' }) {
       ? 'esports-btn inline-flex items-center gap-2 bg-[#1e63ff] px-6 py-3 text-white hover:bg-[#1d4ed8]'
       : 'esports-btn inline-flex items-center gap-2 border border-white/20 bg-white/[0.04] px-6 py-3 text-white hover:border-[#1e63ff]';
   return (
-    <Link to={to} className={className}>
+    <Link href={to} className={className}>
       {children}
     </Link>
   );

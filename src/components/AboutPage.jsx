@@ -1,4 +1,6 @@
-import { Link } from 'react-router-dom';
+'use client';
+
+import Link from 'next/link';
 import {
   ArrowRight,
   CalendarDays,
@@ -109,13 +111,13 @@ export default function AboutPage() {
               </p>
               <div className="mt-4 flex flex-wrap gap-2">
                 <Link
-                  to="/teams"
+                  href="/teams"
                   className="inline-flex items-center gap-1.5 rounded-md border border-white/12 px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-slate-200 hover:border-[#1e63ff] hover:text-white"
                 >
                   <Users className="h-3.5 w-3.5" /> {gameShort(game)} teams
                 </Link>
                 <Link
-                  to="/standings"
+                  href="/standings"
                   className="inline-flex items-center gap-1.5 rounded-md border border-white/12 px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-slate-200 hover:border-[#1e63ff] hover:text-white"
                 >
                   <Swords className="h-3.5 w-3.5" /> Matches
@@ -149,7 +151,7 @@ export default function AboutPage() {
           </div>
           <div className="flex flex-wrap gap-2">
             <Link
-              to="/teams"
+              href="/teams"
               className="esports-btn inline-flex items-center gap-2 bg-[#1e63ff] px-5 py-2.5 text-white hover:bg-[#1d4ed8]"
             >
               EXPLORE TEAMS <ArrowRight className="h-4 w-4" />

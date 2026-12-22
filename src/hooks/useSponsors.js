@@ -1,3 +1,5 @@
+'use client';
+
 import { useEffect, useState } from 'react';
 import { sponsorService } from '../services/sponsorService';
 
@@ -8,11 +10,11 @@ import { sponsorService } from '../services/sponsorService';
  */
 export function useSponsors({ activeOnly = false } = {}) {
   const [sponsors, setSponsors] = useState([]);
-  const [loading, setLoading] = useState(Boolean(import.meta.env.VITE_SUPABASE_URL));
+  const [loading, setLoading] = useState(Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL));
   const [error, setError] = useState('');
 
   useEffect(() => {
-    if (!import.meta.env.VITE_SUPABASE_URL) {
+    if (!process.env.NEXT_PUBLIC_SUPABASE_URL) {
       return undefined;
     }
     return sponsorService.subscribeToSponsors(
@@ -37,5 +39,5 @@ export function useSponsors({ activeOnly = false } = {}) {
     );
   }, [activeOnly]);
 
-  return { sponsors, loading, error, configured: Boolean(import.meta.env.VITE_SUPABASE_URL) };
+  return { sponsors, loading, error, configured: Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL) };
 }

@@ -1,5 +1,7 @@
+'use client';
+
 import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import Link from 'next/link';
 import { ChevronDown, HelpCircle, LifeBuoy, Search } from 'lucide-react';
 import { FAQ_GROUPS } from '../modules/siteContent';
 import PageHero from './ui/PageHero';
@@ -107,13 +109,13 @@ export default function FaqPage() {
           </div>
           <div className="flex flex-wrap gap-2">
             <Link
-              to="/rules"
+              href="/rules"
               className="esports-btn inline-flex items-center gap-2 border border-white/15 px-4 py-2 text-slate-200 hover:border-[#1e63ff] hover:text-white"
             >
               TOURNAMENT RULES
             </Link>
             <Link
-              to="/contact"
+              href="/contact"
               className="esports-btn inline-flex items-center gap-2 bg-[#1e63ff] px-4 py-2 text-white hover:bg-[#1d4ed8]"
             >
               CONTACT US

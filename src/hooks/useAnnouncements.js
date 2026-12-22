@@ -1,3 +1,5 @@
+'use client';
+
 import { useEffect, useState } from 'react';
 import { newsService } from '../services/newsService';
 
@@ -8,11 +10,11 @@ import { newsService } from '../services/newsService';
  */
 export function useAnnouncements({ publishedOnly = true } = {}) {
   const [announcements, setAnnouncements] = useState([]);
-  const [loading, setLoading] = useState(Boolean(import.meta.env.VITE_SUPABASE_URL));
+  const [loading, setLoading] = useState(Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL));
   const [error, setError] = useState('');
 
   useEffect(() => {
-    if (!import.meta.env.VITE_SUPABASE_URL) {
+    if (!process.env.NEXT_PUBLIC_SUPABASE_URL) {
       setLoading(false);
       return undefined;
     }
@@ -32,5 +34,5 @@ export function useAnnouncements({ publishedOnly = true } = {}) {
     );
   }, [publishedOnly]);
 
-  return { announcements, loading, error, configured: Boolean(import.meta.env.VITE_SUPABASE_URL) };
+  return { announcements, loading, error, configured: Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL) };
 }

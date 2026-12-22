@@ -1,4 +1,7 @@
-import { NavLink, Link } from 'react-router-dom';
+'use client';
+
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import {
   ArrowLeft,
   CalendarDays,
@@ -32,6 +35,7 @@ const ADMIN_NAV_ITEMS = [
 ];
 
 export default function AdminLayout({ children }) {
+  const pathname = usePathname();
   const { user } = useSupabaseAuth();
   const { cloudStatus } = useTournament();
 
@@ -66,22 +70,23 @@ export default function AdminLayout({ children }) {
               >
                 {ADMIN_NAV_ITEMS.map((item) => {
                   const Icon = item.icon;
+                  const isActive = item.end
+                    ? pathname === item.to
+                    : pathname === item.to || pathname.startsWith(`${item.to}/`);
                   return (
-                    <NavLink
+                    <Link
                       key={item.to}
-                      to={item.to}
-                      end={item.end}
-                      className={({ isActive }) =>
-                        `flex shrink-0 items-center gap-2.5 whitespace-nowrap rounded-md border px-3 py-2 text-[11px] font-bold uppercase tracking-wider transition ${
-                          isActive
-                            ? 'border-[rgba(30,99,255,0.5)] bg-[rgba(30,99,255,0.14)] text-white'
-                            : 'border-transparent text-slate-400 hover:bg-white/[0.04] hover:text-white'
-                        }`
-                      }
+                      href={item.to}
+                      aria-current={isActive ? 'page' : undefined}
+                      className={`flex shrink-0 items-center gap-2.5 whitespace-nowrap rounded-md border px-3 py-2 text-[11px] font-bold uppercase tracking-wider transition ${
+                        isActive
+                          ? 'border-[rgba(30,99,255,0.5)] bg-[rgba(30,99,255,0.14)] text-white'
+                          : 'border-transparent text-slate-400 hover:bg-white/[0.04] hover:text-white'
+                      }`}
                     >
                       <Icon className="h-3.5 w-3.5" />
                       {item.label}
-                    </NavLink>
+                    </Link>
                   );
                 })}
               </nav>
@@ -90,7 +95,7 @@ export default function AdminLayout({ children }) {
                 <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-slate-500">Signed in as</p>
                 <p className="mt-1 truncate text-[11px] font-semibold text-slate-300">{user?.email || 'Organizer'}</p>
                 <Link
-                  to="/"
+                  href="/"
                   className="mt-3 inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[#8ed8ff] hover:text-white"
                 >
                   <ArrowLeft className="h-3 w-3" /> Back to site

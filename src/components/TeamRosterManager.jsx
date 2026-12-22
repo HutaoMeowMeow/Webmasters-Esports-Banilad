@@ -1,5 +1,7 @@
+'use client';
+
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import Link from 'next/link';
 import { Archive, Camera, CheckSquare, Pencil, RotateCcw, Trash2, UserPlus, X } from 'lucide-react';
 import { useTournament } from '../context/TournamentContext';
 import { optimizeImageFile } from '../modules/imageUtils';
@@ -219,7 +221,7 @@ export default function TeamRosterManager({ team, onClose }) {
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-xs font-semibold text-slate-100">{player.name}</p>
                   <p className="text-[9px] text-slate-500">{player.role === 'Sub' ? player.customRole || 'Sub' : player.role || 'Role not set'}</p>
-                  <Link to={`/teams/${player.id}`} onClick={onClose} className="text-[10px] text-sky-300 hover:text-sky-200">Team profile</Link>
+                  <Link href={`/player/${player.id}`} onClick={onClose} className="text-[10px] text-sky-300 hover:text-sky-200">Team profile</Link>
                 </div>
                 <button type="button" onClick={() => editPlayer(player)} title={`Edit ${player.name}`} className="grid h-8 w-8 place-items-center rounded-md text-slate-500 hover:bg-[#20242a] hover:text-slate-100">
                   <Pencil className="h-3.5 w-3.5" />
@@ -242,7 +244,7 @@ export default function TeamRosterManager({ team, onClose }) {
                   {archivedPlayers.map((player) => (
                     <div key={player.id} className="flex items-center gap-2 rounded-md border border-[#242830] px-2.5 py-2 opacity-75">
                       <span className="min-w-0 flex-1 truncate text-xs text-slate-400">{player.name}</span>
-                      <Link to={`/teams/${player.id}`} onClick={onClose} className="text-[10px] text-sky-300">Team</Link>
+                      <Link href={`/player/${player.id}`} onClick={onClose} className="text-[10px] text-sky-300">Team</Link>
                       <button type="button" onClick={() => setPlayerActive(player, true)} title={`Restore ${player.name}`} className="grid h-7 w-7 place-items-center rounded text-slate-500 hover:bg-[#20242a] hover:text-white">
                         <RotateCcw className="h-3.5 w-3.5" />
                       </button>

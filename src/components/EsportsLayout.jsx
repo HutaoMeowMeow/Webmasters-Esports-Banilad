@@ -1,7 +1,9 @@
+'use client';
+
 import { useEffect, useRef, useState } from 'react';
-import { Routes, Route, NavLink, Navigate, useLocation, useNavigate } from 'react-router-dom';
+import Link from 'next/link';
+import { usePathname, useRouter } from 'next/navigation';
 import {
-  AlertTriangle,
   Calendar,
   ChevronDown,
   ClipboardList,
@@ -13,7 +15,6 @@ import {
   Menu,
   Minimize2,
   Newspaper,
-  RefreshCw,
   Settings,
   ShieldCheck,
   Swords,
@@ -24,35 +25,6 @@ import {
   VolumeX,
   X,
 } from 'lucide-react';
-import TournamentSetup from './TournamentSetup';
-import TeamManagement from './TeamManagement';
-import ScheduleGenerator from './ScheduleGenerator';
-import ControlRoomPage from './ControlRoomPage';
-import TeamDetailPage from './TeamDetailPage';
-import PublicTournamentView from './PublicTournamentView';
-import LeagueStandingsPage from './LeagueStandingsPage';
-import IntramuralsOverview from './IntramuralsOverview';
-import IntramuralsSection from './IntramuralsSection';
-import LandingPage from './LandingPage';
-import TeamsPage, { PlayerProfilePage } from './TeamsPage';
-import AdminLoginPage from './AdminLoginPage';
-import RegistrationsAdminPage from './RegistrationsAdminPage';
-import AccessControlPage from './AccessControlPage';
-import CoursesPage from './CoursesPage';
-import CourseDetailPage from './CourseDetailPage';
-import NewsPage from './NewsPage';
-import NewsDetailPage from './NewsDetailPage';
-import AboutPage from './AboutPage';
-import FaqPage from './FaqPage';
-import ContactPage from './ContactPage';
-import RulesPage from './RulesPage';
-import SponsorsPage from './SponsorsPage';
-import AdminLayout from './admin/AdminLayout';
-import AdminDashboardPage from './admin/AdminDashboardPage';
-import CoursesAdminPage from './admin/CoursesAdminPage';
-import NewsAdminPage from './admin/NewsAdminPage';
-import MatchManagementPage from './admin/MatchManagementPage';
-import SponsorsAdminPage from './admin/SponsorsAdminPage';
 import { useTournament } from '../context/TournamentContext';
 import { useSupabaseAuth } from '../context/SupabaseAuthContext';
 import {
@@ -102,11 +74,6 @@ const isItemActive = (item, pathname) =>
 const isGroupActive = (items, pathname) =>
   items.some((item) => isItemActive({ ...item, end: false }, pathname));
 
-// True when both Supabase env values are present at build/runtime. Used only to
-// pick between the config notice and the "checking session" state.
-const isSupabaseConfiguredEnv = () =>
-  Boolean(import.meta.env.VITE_SUPABASE_URL && import.meta.env.VITE_SUPABASE_ANON_KEY);
-
 function NavDropdown({ label, eyebrow, items, open, onToggle, menuRef, onClose, pathname, width = 'w-56' }) {
   const active = isGroupActive(items, pathname);
   return (
@@ -133,24 +100,25 @@ function NavDropdown({ label, eyebrow, items, open, onToggle, menuRef, onClose, 
             {eyebrow}
           </p>
           <div className="p-1.5">
-            {items.map((sub) => (
-              <NavLink
-                key={sub.to}
-                to={sub.to}
-                end={sub.end}
-                role="menuitem"
-                onClick={onClose}
-                className={({ isActive }) =>
-                  `block rounded px-3 py-2 text-[13px] font-semibold transition-colors ${
+            {items.map((sub) => {
+              const isActive = isItemActive(sub, pathname);
+              return (
+                <Link
+                  key={sub.to}
+                  href={sub.to}
+                  role="menuitem"
+                  aria-current={isActive ? 'page' : undefined}
+                  onClick={onClose}
+                  className={`block rounded px-3 py-2 text-[13px] font-semibold transition-colors ${
                     isActive
                       ? 'bg-[rgba(30,99,255,0.16)] text-white'
                       : 'text-slate-300 hover:bg-[rgba(30,99,255,0.12)] hover:text-white'
-                  }`
-                }
-              >
-                {sub.label}
-              </NavLink>
-            ))}
+                  }`}
+                >
+                  {sub.label}
+                </Link>
+              );
+            })}
           </div>
         </div>
       )}
@@ -158,25 +126,17 @@ function NavDropdown({ label, eyebrow, items, open, onToggle, menuRef, onClose, 
   );
 }
 
-export default function EsportsLayout() {
-  const location = useLocation();
-  const navigate = useNavigate();
+export default function EsportsLayout({ children }) {
+  const pathname = usePathname() || '/';
+  const router = useRouter();
   const { tournament } = useTournament();
   const {
     user: adminUser,
-    loading: authLoading,
     isOrganizer,
-    rolesLoading,
-    roleError,
-    refreshRoles,
-    signIn,
     signOut,
-    resetPassword,
   } = useSupabaseAuth();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [focusMode, setFocusMode] = useState(false);
-  const [loginError, setLoginError] = useState('');
-  const [resetSent, setResetSent] = useState(false);
   const [openDropdown, setOpenDropdown] = useState(null);
   const adminMenuRef = useRef(null);
   const intramuralsMenuRef = useRef(null);
@@ -218,7 +178,7 @@ export default function EsportsLayout() {
   useEffect(() => {
     setOpenDropdown(null);
     setMobileMenuOpen(false);
-  }, [location.pathname]);
+  }, [pathname]);
 
   // Lock background scroll while the mobile panel is open
   useEffect(() => {
@@ -230,10 +190,6 @@ export default function EsportsLayout() {
     };
   }, [mobileMenuOpen]);
 
-  useEffect(() => {
-    if (adminUser?.uid) setLoginError('');
-  }, [adminUser?.uid]);
-
   const tournamentYear = tournament?.date?.slice(0, 4) || '2026';
 
   const publicNavItems = [
@@ -243,139 +199,21 @@ export default function EsportsLayout() {
   ];
 
   const isAdminRoute = ADMIN_NAV_ITEMS.some((item) =>
-    item.end ? location.pathname === item.to : location.pathname.startsWith(item.to)
+    item.end ? pathname === item.to : pathname.startsWith(item.to)
   );
 
   const toggleDropdown = (name) =>
     setOpenDropdown((current) => (current === name ? null : name));
 
-  const handlePasswordReset = async (email) => {
-    if (!email) {
-      setLoginError('Enter your organizer email first, then choose “Forgot your password?”.');
-      return;
-    }
-    try {
-      await resetPassword(email);
-      setLoginError('');
-      setResetSent(true);
-    } catch (error) {
-      setLoginError(error.message || 'Could not send the password reset email.');
-    }
-  };
-
-  const handleAdminLogin = async (email, password) => {
-    setLoginError('');
-    try {
-      const signedInUser = await signIn(email.trim(), password);
-      // Re-read user_roles for the account that just signed in. Passing the id
-      // explicitly avoids a stale closure where context `user` is still null
-      // right after the sign-in call resolves.
-      await refreshRoles(signedInUser?.id);
-      navigate(location.state?.from || '/admin', { replace: true });
-    } catch (error) {
-      const messages = {
-        'invalid_credentials': 'That email or password did not match. Try again.',
-        'invalid_email': 'Enter a valid email address.',
-        'over_request_rate_limit': 'Too many sign-in attempts. Try again later.',
-        'network_error': 'Could not reach Supabase. Check your connection and try again.',
-        'missing_supabase_config': 'Supabase is not configured. Add the Supabase URL and anon key to .env.local.',
-      };
-      setLoginError(
-        messages[error.code] ||
-          (error.message || 'Sign-in failed. Check your Supabase Authentication configuration.')
-      );
-    }
-  };
-
   const handleAdminLogout = async () => {
     try {
       await signOut();
       setMobileMenuOpen(false);
-      navigate('/', { replace: true });
+      router.replace('/');
     } catch (error) {
       console.error('Could not sign out of Supabase', error);
-      setLoginError(error.message || 'Could not sign out. Try again.');
     }
   };
-
-  const requireAdmin = (element) => {
-    if (authLoading || (adminUser && rolesLoading)) {
-      return (
-        <div role="status" className="grid min-h-[50vh] place-items-center text-sm text-slate-400">
-          Checking organizer session...
-        </div>
-      );
-    }
-    if (isAdmin) return element;
-    return <Navigate to="/admin" replace state={{ from: location.pathname }} />;
-  };
-
-  const adminLoginElement =
-    // If Supabase is not configured, show the login form's config notice
-    // immediately instead of an indefinite "Checking organizer session...".
-    !isSupabaseConfiguredEnv() ? (
-      <AdminLoginPage
-        onLogin={handleAdminLogin}
-        onLoginPasswordReset={handlePasswordReset}
-        error={loginError}
-        isConfigured={false}
-        loading={false}
-      />
-    ) : authLoading || (adminUser && rolesLoading) ? (
-      <div role="status" className="grid min-h-[60vh] place-items-center text-sm text-slate-400">
-        Checking organizer access...
-      </div>
-    ) : isAdmin ? (
-      <AdminLayout>
-        <AdminDashboardPage />
-      </AdminLayout>
-    ) : adminUser ? (
-      <div className="mx-auto grid min-h-[60vh] max-w-lg place-items-center px-4 py-12">
-        <section className="esports-card w-full p-6 text-center">
-          <span className="mx-auto grid h-12 w-12 place-items-center rounded-md border border-amber-400/30 bg-amber-400/10 text-amber-300">
-            <AlertTriangle className="h-5 w-5" />
-          </span>
-          <p className="mt-4 font-display text-[10px] font-bold uppercase tracking-[0.28em] text-amber-300">
-            Organizer access required
-          </p>
-          <h1 className="mt-2 font-display text-xl font-black text-white">Account not authorized</h1>
-          <p className="mt-2 text-xs leading-relaxed text-slate-400">
-            Signed in as <span className="font-semibold text-slate-200">{adminUser.email}</span>.
-            This account does not have an organizer entry, so admin tools stay locked. Ask an
-            existing organizer to grant access from the Access Control page.
-          </p>
-          {roleError && (
-            <p role="alert" className="mt-3 rounded-md border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-[11px] text-rose-200">
-              {roleError}
-            </p>
-          )}
-          <div className="mt-5 flex flex-wrap justify-center gap-2">
-            <button
-              type="button"
-              onClick={() => refreshRoles()}
-              className="esports-btn inline-flex items-center gap-2 border border-white/15 px-4 py-2 text-slate-200 hover:border-[#1e63ff] hover:text-white"
-            >
-              <RefreshCw className="h-3.5 w-3.5" /> Re-check access
-            </button>
-            <button
-              type="button"
-              onClick={handleAdminLogout}
-              className="esports-btn inline-flex items-center gap-2 bg-[#1e63ff] px-4 py-2 text-white hover:bg-[#1d4ed8]"
-            >
-              <LogOut className="h-3.5 w-3.5" /> Sign out
-            </button>
-          </div>
-        </section>
-      </div>
-    ) : (
-      <AdminLoginPage
-        onLogin={handleAdminLogin}
-        onLoginPasswordReset={handlePasswordReset}
-        error={loginError || (resetSent ? 'Password reset email sent. Check your inbox.' : '')}
-        isConfigured={isSupabaseConfiguredEnv()}
-        loading={authLoading}
-      />
-    );
 
   const mobileGroups = [
     { title: 'INTRAMURALS', items: INTRAMURALS_NAV_ITEMS },
@@ -404,8 +242,8 @@ export default function EsportsLayout() {
             <div className="flex h-16 md:h-20 items-center gap-[8px] 2xl:gap-[12px]">
               {/* Brand Logo & Event Badge */}
               <div className="flex min-w-0 shrink-0 items-center gap-3.5">
-                <NavLink
-                  to="/"
+                <Link
+                  href="/"
                   className="flex min-w-0 items-center gap-2 sm:gap-3 shrink-0 group transition-transform active:scale-[0.98]"
                 >
                   <div className="grid h-9 w-9 sm:h-10 sm:w-10 shrink-0 place-items-center">
@@ -421,7 +259,7 @@ export default function EsportsLayout() {
                       ESPORTS BANILAD
                     </p>
                   </div>
-                </NavLink>
+                </Link>
               </div>
 
               {/* Center Navigation Links (Desktop) */}
@@ -431,21 +269,21 @@ export default function EsportsLayout() {
               >
                 {publicNavItems.map((item) => {
                   const isActive = item.match
-                    ? item.match.includes(location.pathname)
+                    ? item.match.includes(pathname)
                     : item.end
-                      ? location.pathname === item.to
-                      : location.pathname.startsWith(item.to);
+                      ? pathname === item.to
+                      : pathname === item.to || pathname.startsWith(`${item.to}/`);
                   return (
-                    <NavLink
+                    <Link
                       key={item.to}
-                      to={item.to}
-                      end={item.end}
+                      href={item.to}
+                      aria-current={isActive ? 'page' : undefined}
                       className={`wm-nav-link font-body-wm text-[12px] font-semibold uppercase transition-colors hover:text-white xl:text-[13px] ${
                         isActive ? 'active' : ''
                       }`}
                     >
                       {item.label}
-                    </NavLink>
+                    </Link>
                   );
                 })}
 
@@ -457,7 +295,7 @@ export default function EsportsLayout() {
                   onToggle={() => toggleDropdown('intramurals')}
                   menuRef={intramuralsMenuRef}
                   onClose={() => setOpenDropdown(null)}
-                  pathname={location.pathname}
+                  pathname={pathname}
                 />
                 <NavDropdown
                   label="COMMUNITY"
@@ -467,7 +305,7 @@ export default function EsportsLayout() {
                   onToggle={() => toggleDropdown('community')}
                   menuRef={communityMenuRef}
                   onClose={() => setOpenDropdown(null)}
-                  pathname={location.pathname}
+                  pathname={pathname}
                 />
                 <NavDropdown
                   label="INFO"
@@ -477,7 +315,7 @@ export default function EsportsLayout() {
                   onToggle={() => toggleDropdown('info')}
                   menuRef={infoMenuRef}
                   onClose={() => setOpenDropdown(null)}
-                  pathname={location.pathname}
+                  pathname={pathname}
                 />
               </nav>
 
@@ -515,14 +353,14 @@ export default function EsportsLayout() {
                           {ADMIN_NAV_ITEMS.map((item) => {
                             const Icon = item.icon;
                             const active = item.end
-                              ? location.pathname === item.to
-                              : location.pathname.startsWith(item.to);
+                              ? pathname === item.to
+                              : pathname === item.to || pathname.startsWith(`${item.to}/`);
                             return (
-                              <NavLink
+                              <Link
                                 key={item.to}
-                                to={item.to}
-                                end={item.end}
+                                href={item.to}
                                 role="menuitem"
+                                aria-current={active ? 'page' : undefined}
                                 onClick={() => setOpenDropdown(null)}
                                 className={`flex items-center gap-2.5 rounded px-3 py-2 text-[13px] font-semibold transition-colors ${
                                   active
@@ -532,7 +370,7 @@ export default function EsportsLayout() {
                               >
                                 <Icon className="h-4 w-4 text-[#7fb3ff]" />
                                 <span>{item.label}</span>
-                              </NavLink>
+                              </Link>
                             );
                           })}
                         </div>
@@ -611,16 +449,16 @@ export default function EsportsLayout() {
                 {publicNavItems.map((item) => {
                   const Icon = item.icon;
                   const isActive = item.match
-                    ? item.match.includes(location.pathname)
+                    ? item.match.includes(pathname)
                     : item.end
-                      ? location.pathname === item.to
-                      : location.pathname.startsWith(item.to);
+                      ? pathname === item.to
+                      : pathname === item.to || pathname.startsWith(`${item.to}/`);
                   return (
-                    <NavLink
+                    <Link
                       key={item.to}
-                      to={item.to}
-                      end={item.end}
+                      href={item.to}
                       onClick={() => setMobileMenuOpen(false)}
+                      aria-current={isActive ? 'page' : undefined}
                       className={`flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-bold transition-all ${
                         isActive
                           ? 'bg-[#24384a] text-white'
@@ -629,7 +467,7 @@ export default function EsportsLayout() {
                     >
                       <Icon className="w-4 h-4" />
                       <span>{item.label}</span>
-                    </NavLink>
+                    </Link>
                   );
                 })}
               </div>
@@ -639,21 +477,22 @@ export default function EsportsLayout() {
                   <p className="px-2 py-1.5 font-display text-[10px] font-bold tracking-[0.22em] text-[#7fb3ff]">
                     {group.title}
                   </p>
-                  {group.items.map((sub) => (
-                    <NavLink
-                      key={sub.to}
-                      to={sub.to}
-                      end={sub.end}
-                      onClick={() => setMobileMenuOpen(false)}
-                      className={({ isActive }) =>
-                        `block rounded-lg px-3 py-2.5 text-xs font-bold transition-all ${
+                  {group.items.map((sub) => {
+                    const isActive = isItemActive(sub, pathname);
+                    return (
+                      <Link
+                        key={sub.to}
+                        href={sub.to}
+                        onClick={() => setMobileMenuOpen(false)}
+                        aria-current={isActive ? 'page' : undefined}
+                        className={`block rounded-lg px-3 py-2.5 text-xs font-bold transition-all ${
                           isActive ? 'bg-[rgba(30,99,255,0.18)] text-white' : 'text-slate-300 hover:bg-slate-800'
-                        }`
-                      }
-                    >
-                      {sub.label}
-                    </NavLink>
-                  ))}
+                        }`}
+                      >
+                        {sub.label}
+                      </Link>
+                    );
+                  })}
                 </div>
               ))}
 
@@ -665,21 +504,21 @@ export default function EsportsLayout() {
                   {ADMIN_NAV_ITEMS.map((item) => {
                     const Icon = item.icon;
                     const active = item.end
-                      ? location.pathname === item.to
-                      : location.pathname.startsWith(item.to);
+                      ? pathname === item.to
+                      : pathname === item.to || pathname.startsWith(`${item.to}/`);
                     return (
-                      <NavLink
+                      <Link
                         key={item.to}
-                        to={item.to}
-                        end={item.end}
+                        href={item.to}
                         onClick={() => setMobileMenuOpen(false)}
+                        aria-current={active ? 'page' : undefined}
                         className={`flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-xs font-bold transition-all ${
                           active ? 'bg-[rgba(30,99,255,0.18)] text-white' : 'text-slate-300 hover:bg-slate-800'
                         }`}
                       >
                         <Icon className="w-4 h-4" />
                         <span>{item.label}</span>
-                      </NavLink>
+                      </Link>
                     );
                   })}
                 </div>
@@ -726,168 +565,13 @@ export default function EsportsLayout() {
 
       {/* Main Content Area — offset for fixed header so nothing hides underneath */}
       <main className="flex-1 relative z-10 w-full pt-16 md:pt-20">
-        <div key={location.pathname} className="animate-fadeIn">
-          <Routes>
-            <Route path="/" element={<LandingPage />} />
-            <Route path="/teams" element={<TeamsPage />} />
-            <Route path="/team/:teamId" element={<TeamDetailPage />} />
-            <Route path="/player/:playerId" element={<PlayerProfilePage />} />
-            <Route path="/stats" element={<Navigate to="/teams" replace />} />
-            <Route path="/stats/:playerId" element={<Navigate to="/teams" replace />} />
-            <Route path="/standings" element={<LeagueStandingsPage />} />
-            <Route path="/public" element={<LeagueStandingsPage />} />
-            <Route path="/legacy-public" element={<PublicTournamentView />} />
-
-            {/* Community */}
-            <Route path="/courses" element={<CoursesPage />} />
-            <Route path="/courses/:courseId" element={<CourseDetailPage />} />
-            <Route path="/sponsors" element={<SponsorsPage />} />
-
-            {/* News */}
-            <Route path="/news" element={<NewsPage />} />
-            <Route path="/news/:newsId" element={<NewsDetailPage />} />
-
-            {/* Info */}
-            <Route path="/about" element={<AboutPage />} />
-            <Route path="/faq" element={<FaqPage />} />
-            <Route path="/contact" element={<ContactPage />} />
-            <Route path="/rules" element={<RulesPage />} />
-
-            {/* INTRAMURALS section */}
-            <Route path="/intramurals" element={<IntramuralsOverview />} />
-            <Route
-              path="/intramurals/schedule"
-              element={
-                <IntramuralsSection
-                  title={<>INTRAMURALS <span className="wm-hero-title">SCHEDULE</span></>}
-                  eyebrow="Intramurals 2026 · Fixtures"
-                  initialView="MATCHES"
-                />
-              }
-            />
-            <Route
-              path="/intramurals/standings"
-              element={
-                <IntramuralsSection
-                  title={<>INTRAMURALS <span className="wm-hero-title">STANDINGS</span></>}
-                  eyebrow="Intramurals 2026 · Tables"
-                  initialView="STANDINGS"
-                />
-              }
-            />
-            <Route
-              path="/intramurals/bracket"
-              element={
-                <IntramuralsSection
-                  title={<>INTRAMURALS <span className="wm-hero-title">BRACKET</span></>}
-                  eyebrow="Intramurals 2026 · Playoffs"
-                  initialView="BRACKET"
-                  initialPhase="Playoffs"
-                />
-              }
-            />
-            <Route
-              path="/intramurals/results"
-              element={
-                <IntramuralsSection
-                  title={<>INTRAMURALS <span className="wm-hero-title">RESULTS</span></>}
-                  eyebrow="Intramurals 2026 · Verified scores"
-                  initialView="MATCHES"
-                  resultsOnly
-                />
-              }
-            />
-            <Route path="/intramurals/rules" element={<Navigate to="/rules" replace />} />
-
-            {/* Admin / organizer console */}
-            <Route path="/admin" element={adminLoginElement} />
-            <Route
-              path="/admin/control-room"
-              element={requireAdmin(
-                <AdminLayout>
-                  <ControlRoomPage />
-                </AdminLayout>
-              )}
-            />
-            <Route
-              path="/admin/matches"
-              element={requireAdmin(
-                <AdminLayout>
-                  <MatchManagementPage />
-                </AdminLayout>
-              )}
-            />
-            <Route
-              path="/admin/courses"
-              element={requireAdmin(
-                <AdminLayout>
-                  <CoursesAdminPage />
-                </AdminLayout>
-              )}
-            />
-            <Route
-              path="/admin/news"
-              element={requireAdmin(
-                <AdminLayout>
-                  <NewsAdminPage />
-                </AdminLayout>
-              )}
-            />
-            <Route
-              path="/admin/sponsors"
-              element={requireAdmin(
-                <AdminLayout>
-                  <SponsorsAdminPage />
-                </AdminLayout>
-              )}
-            />
-            <Route
-              path="/registrations"
-              element={requireAdmin(
-                <AdminLayout>
-                  <RegistrationsAdminPage />
-                </AdminLayout>
-              )}
-            />
-            <Route
-              path="/access"
-              element={requireAdmin(
-                <AdminLayout>
-                  <AccessControlPage />
-                </AdminLayout>
-              )}
-            />
-            <Route
-              path="/setup"
-              element={requireAdmin(
-                <AdminLayout>
-                  <TournamentSetup />
-                </AdminLayout>
-              )}
-            />
-            <Route
-              path="/manage-teams"
-              element={requireAdmin(
-                <AdminLayout>
-                  <TeamManagement />
-                </AdminLayout>
-              )}
-            />
-            <Route
-              path="/schedule"
-              element={requireAdmin(
-                <AdminLayout>
-                  <ScheduleGenerator />
-                </AdminLayout>
-              )}
-            />
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
+        <div key={pathname} className="animate-fadeIn">
+          {children}
         </div>
       </main>
 
       {/* Public esports footer */}
-      {!focusMode && location.pathname !== '/' && !isAdminRoute && (
+      {!focusMode && pathname !== '/' && !isAdminRoute && (
         <footer className="relative z-10 mt-auto border-t border-[rgba(148,163,184,0.16)] bg-[#02040d]/90 backdrop-blur-md">
           <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
             <div className="grid gap-8 md:grid-cols-[1.3fr_repeat(3,minmax(0,1fr))]">
@@ -907,10 +591,10 @@ export default function EsportsLayout() {
                   Competition
                 </p>
                 <div className="mt-3 flex flex-col gap-2 text-xs font-semibold text-slate-400">
-                  <NavLink to="/standings" className="hover:text-white transition-colors">MATCHES</NavLink>
-                  <NavLink to="/teams" className="hover:text-white transition-colors">TEAMS</NavLink>
-                  <NavLink to="/intramurals" className="hover:text-white transition-colors">INTRAMURALS</NavLink>
-                  <NavLink to="/rules" className="hover:text-white transition-colors">RULES</NavLink>
+                  <Link href="/standings" className="hover:text-white transition-colors">MATCHES</Link>
+                  <Link href="/teams" className="hover:text-white transition-colors">TEAMS</Link>
+                  <Link href="/intramurals" className="hover:text-white transition-colors">INTRAMURALS</Link>
+                  <Link href="/rules" className="hover:text-white transition-colors">RULES</Link>
                 </div>
               </nav>
               <nav aria-label="Community links">
@@ -918,8 +602,8 @@ export default function EsportsLayout() {
                   Community
                 </p>
                 <div className="mt-3 flex flex-col gap-2 text-xs font-semibold text-slate-400">
-                  <NavLink to="/courses" className="hover:text-white transition-colors">COURSES</NavLink>
-                  <NavLink to="/sponsors" className="hover:text-white transition-colors">SPONSORS</NavLink>
+                  <Link href="/courses" className="hover:text-white transition-colors">COURSES</Link>
+                  <Link href="/sponsors" className="hover:text-white transition-colors">SPONSORS</Link>
                 </div>
               </nav>
               <nav aria-label="Information links">
@@ -927,10 +611,10 @@ export default function EsportsLayout() {
                   Information
                 </p>
                 <div className="mt-3 flex flex-col gap-2 text-xs font-semibold text-slate-400">
-                  <NavLink to="/news" className="hover:text-white transition-colors">NEWS</NavLink>
-                  <NavLink to="/about" className="hover:text-white transition-colors">ABOUT</NavLink>
-                  <NavLink to="/faq" className="hover:text-white transition-colors">FAQ</NavLink>
-                  <NavLink to="/contact" className="hover:text-white transition-colors">CONTACT</NavLink>
+                  <Link href="/news" className="hover:text-white transition-colors">NEWS</Link>
+                  <Link href="/about" className="hover:text-white transition-colors">ABOUT</Link>
+                  <Link href="/faq" className="hover:text-white transition-colors">FAQ</Link>
+                  <Link href="/contact" className="hover:text-white transition-colors">CONTACT</Link>
                   <span className="text-slate-600">Season {tournamentYear}</span>
                 </div>
               </nav>
@@ -940,9 +624,9 @@ export default function EsportsLayout() {
                 <span className="rounded border border-amber-500/30 bg-amber-500/10 px-2 py-0.5 font-bold text-amber-300">
                   ADMIN
                 </span>
-                <NavLink to="/admin" className="hover:text-blue-400 transition-colors">Organizer Dashboard</NavLink>
-                <NavLink to="/setup" className="hover:text-blue-400 transition-colors">Rules &amp; Settings</NavLink>
-                <NavLink to="/admin/control-room" className="hover:text-blue-400 transition-colors">Match Control Room</NavLink>
+                <Link href="/admin" className="hover:text-blue-400 transition-colors">Organizer Dashboard</Link>
+                <Link href="/setup" className="hover:text-blue-400 transition-colors">Rules &amp; Settings</Link>
+                <Link href="/admin/control-room" className="hover:text-blue-400 transition-colors">Match Control Room</Link>
               </div>
             )}
           </div>

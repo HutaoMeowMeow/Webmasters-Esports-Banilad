@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import Link from 'next/link';
 import { ArrowRight, Medal, Swords, Trophy } from 'lucide-react';
 
 function SeededTeam({ team, seed }) {
@@ -26,7 +26,7 @@ function SeededTeam({ team, seed }) {
       )}
       {isReady ? (
         <Link
-          to={`/team/${team.teamId}`}
+          href={`/team/${team.teamId}`}
           className="min-w-0 flex-1 truncate text-xs font-bold text-white hover:text-[#8eb9dc]"
         >
           {team.teamName}

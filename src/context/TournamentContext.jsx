@@ -1,3 +1,5 @@
+'use client';
+
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { supabase, isSupabaseReady } from '../lib/supabase';
 import { useSupabaseAuth } from './SupabaseAuthContext';
@@ -18,6 +20,7 @@ const pickDefined = (value) =>
   Object.fromEntries(Object.entries(value || {}).filter(([, item]) => item !== undefined));
 
 const readLocalState = () => {
+  if (typeof window === 'undefined') return null;
   try {
     const serialized = localStorage.getItem(LOCAL_KEY);
     return serialized ? JSON.parse(serialized) : null;
@@ -28,6 +31,7 @@ const readLocalState = () => {
 };
 
 const writeLocalState = (state) => {
+  if (typeof window === 'undefined') return;
   try {
     localStorage.setItem(LOCAL_KEY, JSON.stringify(state));
   } catch (error) {
@@ -36,6 +40,7 @@ const writeLocalState = (state) => {
 };
 
 const clearLocalState = () => {
+  if (typeof window === 'undefined') return;
   try {
     localStorage.removeItem(LOCAL_KEY);
   } catch (error) {

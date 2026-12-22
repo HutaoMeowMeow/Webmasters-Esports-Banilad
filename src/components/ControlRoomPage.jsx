@@ -1,5 +1,7 @@
+'use client';
+
 import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import Link from 'next/link';
 import { ArrowRight, CalendarDays, Flame, Gamepad2, Search, ShieldCheck, Sparkles, Trash2, Users } from 'lucide-react';
 import { useTournament } from '../context/TournamentContext';
 import { gameShort } from '../modules/games';
@@ -120,7 +122,7 @@ export default function ControlRoomPage() {
             <button type="button" onClick={() => setShowDemoConfirm(true)} className="inline-flex items-center gap-2 rounded-md bg-sky-800 px-3 py-2 text-xs font-bold text-white hover:bg-sky-700">
               <Sparkles className="h-3.5 w-3.5" /> Load demo
             </button>
-            <Link to="/setup" className="rounded-md border border-[#343a43] px-3 py-2 text-xs font-semibold text-slate-300 hover:text-white">Tournament setup</Link>
+            <Link href="/setup" className="rounded-md border border-[#343a43] px-3 py-2 text-xs font-semibold text-slate-300 hover:text-white">Tournament setup</Link>
           </div>
           <ConfirmModal isOpen={showDemoConfirm} title="Load demo tournament?" message="This replaces the current tournament, team, schedule, and match-result data in this browser." confirmText="Load demo" onConfirm={confirmDemo} onCancel={() => setShowDemoConfirm(false)} />
         </section>
@@ -171,7 +173,7 @@ export default function ControlRoomPage() {
           <span className="hidden border-l border-[#303640] pl-3 text-xs text-slate-500 sm:block">{tournament.name}</span>
         </div>
         <div className="flex items-center gap-2">
-          <Link to="/manage-teams" className="inline-flex items-center gap-1.5 rounded-md border border-[#303640] px-3 py-2 text-[10px] font-semibold text-slate-300 hover:border-sky-700 hover:text-white">
+          <Link href="/manage-teams" className="inline-flex items-center gap-1.5 rounded-md border border-[#303640] px-3 py-2 text-[10px] font-semibold text-slate-300 hover:border-sky-700 hover:text-white">
             <Users className="h-3.5 w-3.5" /> Teams & players
           </Link>
           <button type="button" onClick={() => setShowDemoConfirm(true)} className="grid h-8 w-8 place-items-center rounded-md border border-[#303640] text-slate-500 hover:text-slate-100" title="Load demo data" aria-label="Load demo data">
@@ -252,7 +254,7 @@ export default function ControlRoomPage() {
           <div className="px-4 py-10 text-center">
             <CalendarDays className="mx-auto h-6 w-6 text-slate-600" />
             <p className="mt-2 text-xs text-slate-400">No {gameShort(activeGame)} schedule yet.</p>
-            <Link to="/schedule" className="mt-3 inline-flex items-center gap-1 text-[10px] font-semibold text-sky-300">Build schedule <ArrowRight className="h-3 w-3" /></Link>
+            <Link href="/schedule" className="mt-3 inline-flex items-center gap-1 text-[10px] font-semibold text-sky-300">Build schedule <ArrowRight className="h-3 w-3" /></Link>
           </div>
         )}
       </section>

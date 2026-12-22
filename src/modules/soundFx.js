@@ -6,7 +6,15 @@ const STORAGE_KEY = 'wm-sfx';
 const HOVER_THROTTLE_MS = 60;
 
 let audioContext = null;
-let enabled = window.localStorage.getItem(STORAGE_KEY) !== 'off';
+const readStoredPreference = () => {
+  if (typeof window === 'undefined') return true;
+  try {
+    return window.localStorage.getItem(STORAGE_KEY) !== 'off';
+  } catch {
+    return true;
+  }
+};
+let enabled = readStoredPreference();
 let lastHoverAt = 0;
 const listeners = new Set();
 
@@ -66,7 +74,13 @@ export const isSfxEnabled = () => enabled;
 
 export const setSfxEnabled = (next) => {
   enabled = Boolean(next);
-  window.localStorage.setItem(STORAGE_KEY, enabled ? 'on' : 'off');
+  if (typeof window !== 'undefined') {
+    try {
+      window.localStorage.setItem(STORAGE_KEY, enabled ? 'on' : 'off');
+    } catch {
+      // Preference storage is best-effort only.
+    }
+  }
   if (enabled) playConfirm();
   listeners.forEach((listener) => listener(enabled));
 };

@@ -1,5 +1,7 @@
+'use client';
+
 import { AlertTriangle, ArrowUpRight, Handshake, Megaphone, ShieldCheck, Smartphone, Users } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import Link from 'next/link';
 import { SOCIAL_URLS } from '../modules/siteContent';
 import { useAnnouncements } from '../hooks/useAnnouncements';
 import { useSponsors } from '../hooks/useSponsors';
@@ -160,10 +162,10 @@ export default function SponsorsPage() {
               ))}
             </ul>
             <div className="mt-5 flex flex-wrap gap-2 border-t border-white/[0.07] pt-4 text-[10px] font-bold uppercase tracking-wider">
-              <Link to="/about" className="rounded-md border border-white/10 px-3 py-2 text-slate-300 hover:border-[#1e63ff] hover:text-white">
+              <Link href="/about" className="rounded-md border border-white/10 px-3 py-2 text-slate-300 hover:border-[#1e63ff] hover:text-white">
                 About the organization
               </Link>
-              <Link to="/contact" className="rounded-md border border-white/10 px-3 py-2 text-slate-300 hover:border-[#1e63ff] hover:text-white">
+              <Link href="/contact" className="rounded-md border border-white/10 px-3 py-2 text-slate-300 hover:border-[#1e63ff] hover:text-white">
                 Contact channels
               </Link>
             </div>
@@ -180,7 +182,7 @@ export default function SponsorsPage() {
                 {partnerUpdates.map((item) => (
                   <li key={item.id}>
                     <Link
-                      to={`/news/${item.id}`}
+                      href={`/news/${item.id}`}
                       className="block py-3 text-xs font-bold text-slate-200 transition hover:text-white"
                     >
                       <span className="block text-[9px] font-bold uppercase tracking-wider text-[#7fb3ff]">
@@ -198,7 +200,7 @@ export default function SponsorsPage() {
               </p>
             )}
             <Link
-              to="/news"
+              href="/news"
               className="mt-4 inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-[#8ed8ff] hover:text-white"
             >
               View all news <ArrowUpRight className="h-3 w-3" />

@@ -1,5 +1,7 @@
+'use client';
+
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import Link from 'next/link';
 import {
   Trophy,
   Crown,
@@ -30,10 +32,10 @@ export default function PublicTournamentView() {
     return (
       <div className="max-w-4xl mx-auto px-4 py-16 text-center space-y-4 animate-fadeIn">
         <div className="p-8 rounded-3xl border border-slate-800 bg-slate-900/60 backdrop-blur-md">
-          <h2 className="text-xl font-bold text-white mb-2">Tournament Not Found</h2>
+          <h1 className="text-xl font-bold text-white mb-2">Tournament Not Found</h1>
           <p className="text-sm text-slate-400 mb-6">No tournament data currently available.</p>
           <Link
-            to="/setup"
+            href="/setup"
             className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition-all"
           >
             Go to Tournament Setup
@@ -64,7 +66,7 @@ export default function PublicTournamentView() {
         </div>
 
         <Link
-          to="/"
+          href="/"
           className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition-all shadow-md self-start sm:self-auto"
         >
           <span>View Live Stage</span>
@@ -187,7 +189,7 @@ export default function PublicTournamentView() {
                 <tr key={s.teamId} className="hover:bg-slate-800/40">
                   <td className="px-5 py-3.5 text-center font-bold text-slate-400">{idx + 1}</td>
                   <td className="px-5 py-3.5 font-bold text-white">
-                    <Link to={`/team/${s.teamId}`} className="hover:text-blue-400">
+                    <Link href={`/team/${s.teamId}`} className="hover:text-blue-400">
                       {s.teamName} <span className="text-slate-500 text-xs">#{s.teamTag}</span>
                     </Link>
                   </td>

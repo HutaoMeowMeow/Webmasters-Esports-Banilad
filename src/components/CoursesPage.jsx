@@ -1,5 +1,7 @@
+'use client';
+
 import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import Link from 'next/link';
 import { AlertTriangle, ChevronRight, GraduationCap, Search, Shield, Users } from 'lucide-react';
 import { useTournament } from '../context/TournamentContext';
 import { useCourses } from '../hooks/useCourses';
@@ -154,7 +156,7 @@ export default function CoursesPage() {
                       {courseGameSummary(course) || 'Awaiting entries'}
                     </span>
                     <Link
-                      to={`/courses/${encodeURIComponent(course.key)}`}
+                      href={`/courses/${encodeURIComponent(course.key)}`}
                       className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-[#8ed8ff] transition hover:text-white"
                     >
                       Course page <ChevronRight className="h-3.5 w-3.5" />
@@ -178,10 +180,10 @@ export default function CoursesPage() {
           <span className="inline-flex items-center gap-1.5">
             <Users className="h-3.5 w-3.5 text-[#7fb3ff]" /> Course participation updates live
           </span>
-          <Link to="/teams" className="hover:text-white">
+          <Link href="/teams" className="hover:text-white">
             Browse all teams
           </Link>
-          <Link to="/teams" className="hover:text-white">
+          <Link href="/teams" className="hover:text-white">
             Join a team
           </Link>
         </div>

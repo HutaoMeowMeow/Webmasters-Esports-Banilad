@@ -1,5 +1,7 @@
+'use client';
+
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import Link from 'next/link';
 import { useTournament } from '../../context/TournamentContext';
 import { Gamepad2, Flame, Trophy, CheckCircle2, AlertTriangle, Clock, TrendingUp } from 'lucide-react';
 

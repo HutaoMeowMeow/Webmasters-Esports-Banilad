@@ -1,9 +1,10 @@
-import { HashRouter as Router } from 'react-router-dom';
-import { Component, useState } from 'react';
-import { TournamentProvider } from './context/TournamentContext';
-import { SupabaseAuthProvider } from './context/SupabaseAuthContext';
-import { ToastProvider } from './components/ui/Toast';
-import EsportsLayout from './components/EsportsLayout';
+'use client';
+
+import { Component, useEffect } from 'react';
+import { TournamentProvider } from '../src/context/TournamentContext';
+import { SupabaseAuthProvider } from '../src/context/SupabaseAuthContext';
+import { ToastProvider } from '../src/components/ui/Toast';
+import EsportsLayout from '../src/components/EsportsLayout';
 
 class ErrorBoundary extends Component {
   constructor(props) {
@@ -43,20 +44,37 @@ class ErrorBoundary extends Component {
   }
 }
 
-function App() {
+// Preserve old bookmarked `/#/path` links by moving them to clean paths.
+// Uses a full navigation so the destination renders with its own server
+// metadata (canonical, description, Open Graph) instead of the home page's.
+function LegacyHashRedirect() {
+  useEffect(() => {
+    const redirect = () => {
+      const hash = window.location.hash;
+      if (!hash.startsWith('#/')) return;
+      const cleanPath = hash.slice(1);
+      // Only allow same-origin paths, never protocol-relative URLs.
+      if (!cleanPath.startsWith('/') || cleanPath.startsWith('//')) return;
+      window.location.replace(cleanPath);
+    };
+    redirect();
+    window.addEventListener('hashchange', redirect);
+    return () => window.removeEventListener('hashchange', redirect);
+  }, []);
+  return null;
+}
+
+export default function Providers({ children }) {
   return (
     <ErrorBoundary>
       <SupabaseAuthProvider>
         <TournamentProvider>
           <ToastProvider>
-            <Router>
-              <EsportsLayout />
-            </Router>
+            <LegacyHashRedirect />
+            <EsportsLayout>{children}</EsportsLayout>
           </ToastProvider>
         </TournamentProvider>
       </SupabaseAuthProvider>
     </ErrorBoundary>
   );
 }
-
-export default App;

@@ -1,5 +1,8 @@
+'use client';
+
 import { useMemo } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import Link from 'next/link';
+import { useParams } from 'next/navigation';
 import { ArrowLeft, ChevronRight, GraduationCap, Shield, Users } from 'lucide-react';
 import { useTournament } from '../context/TournamentContext';
 import { useCourses } from '../hooks/useCourses';
@@ -49,7 +52,7 @@ export default function CourseDetailPage() {
         <div className="wm-glow-radial absolute inset-0" aria-hidden="true" />
         <div className="relative mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
           <Link
-            to="/courses"
+            href="/courses"
             className="inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-wider text-slate-400 hover:text-white"
           >
             <ArrowLeft className="h-3.5 w-3.5" /> All courses
@@ -105,7 +108,7 @@ export default function CourseDetailPage() {
             <h2 className="font-display text-sm font-black tracking-[0.16em] text-white">
               PARTICIPATING TEAMS
             </h2>
-            <Link to="/teams" className="text-[10px] font-bold uppercase text-slate-400 hover:text-white">
+            <Link href="/teams" className="text-[10px] font-bold uppercase text-slate-400 hover:text-white">
               All teams
             </Link>
           </div>
@@ -114,7 +117,7 @@ export default function CourseDetailPage() {
               {course.teams.map((team) => (
                 <Link
                   key={team.id}
-                  to={`/team/${team.id}`}
+                  href={`/team/${team.id}`}
                   className="esports-card group flex items-center gap-3 p-4"
                 >
                   {team.logo ? (
@@ -162,7 +165,7 @@ export default function CourseDetailPage() {
                 {players.map((player) => (
                   <li key={`${player.team.id}-${player.id}`}>
                     <Link
-                      to={`/teams/${player.id}`}
+                      href={`/player/${player.id}`}
                       className="flex items-center gap-2 rounded-md px-2 py-2 transition hover:bg-white/[0.04]"
                     >
                       {player.photo ? (

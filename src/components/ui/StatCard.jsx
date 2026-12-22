@@ -1,3 +1,5 @@
+'use client';
+
 import { useState } from 'react';
 import { TrendingUp, Trophy, Clock, Shield, CheckCircle2, AlertTriangle, ArrowUp, ArrowDown } from 'lucide-react';
 

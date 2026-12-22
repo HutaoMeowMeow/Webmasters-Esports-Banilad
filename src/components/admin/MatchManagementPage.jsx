@@ -1,5 +1,7 @@
+'use client';
+
 import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import Link from 'next/link';
 import {
   CalendarClock,
   CheckCircle2,
@@ -409,7 +411,7 @@ export default function MatchManagementPage() {
           </button>
           <p className="text-center text-[10px] text-slate-500">
             Need score entry? Use the{' '}
-            <Link to="/admin/control-room" className="font-bold text-[#8ed8ff] hover:text-white">
+            <Link href="/admin/control-room" className="font-bold text-[#8ed8ff] hover:text-white">
               Match Control Room
             </Link>
             .

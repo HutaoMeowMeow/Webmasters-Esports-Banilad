@@ -1,4 +1,7 @@
-import { Link, useParams } from 'react-router-dom';
+'use client';
+
+import Link from 'next/link';
+import { useParams } from 'next/navigation';
 import { ArrowLeft, CalendarDays, Megaphone, UserRound } from 'lucide-react';
 import { useAnnouncements } from '../hooks/useAnnouncements';
 import { announcementDate } from './ui/AnnouncementCard';
@@ -43,7 +46,7 @@ export default function NewsDetailPage() {
         <div className="wm-glow-radial absolute inset-0" aria-hidden="true" />
         <div className="relative mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:px-8">
           <Link
-            to="/news"
+            href="/news"
             className="inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-wider text-slate-400 hover:text-white"
           >
             <ArrowLeft className="h-3.5 w-3.5" /> All news
@@ -98,7 +101,7 @@ export default function NewsDetailPage() {
               {related.map((item) => (
                 <Link
                   key={item.id}
-                  to={`/news/${item.id}`}
+                  href={`/news/${item.id}`}
                   className="esports-card p-4 transition hover:border-[#1e63ff]"
                 >
                   <p className="text-[9px] font-bold uppercase tracking-wider text-[#7fb3ff]">

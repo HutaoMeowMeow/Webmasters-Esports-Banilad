@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import Link from 'next/link';
 import { ArrowUpRight, CalendarDays, Megaphone } from 'lucide-react';
 
 export const announcementDate = (announcement) => {
@@ -67,7 +67,7 @@ export default function AnnouncementCard({ announcement, featured = false }) {
             </span>
           )}
           <Link
-            to={`/news/${announcement.id}`}
+            href={`/news/${announcement.id}`}
             className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-[#8ed8ff] transition hover:text-white"
           >
             Read more <ArrowUpRight className="h-3 w-3" />

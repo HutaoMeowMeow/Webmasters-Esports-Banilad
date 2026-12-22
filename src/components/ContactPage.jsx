@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import Link from 'next/link';
 import {
   ArrowUpRight,
   ClipboardCheck,
@@ -117,7 +117,7 @@ export default function ContactPage() {
                 </h3>
                 <p className="mt-2 flex-1 text-xs leading-relaxed text-slate-400">{reason.desc}</p>
                 <Link
-                  to={reason.action.to}
+                  href={reason.action.to}
                   className="mt-4 inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-[#8ed8ff] hover:text-white"
                 >
                   {reason.action.label} <ArrowUpRight className="h-3 w-3" />

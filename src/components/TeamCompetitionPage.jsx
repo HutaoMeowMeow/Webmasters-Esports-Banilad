@@ -1,5 +1,7 @@
+'use client';
+
 import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import Link from 'next/link';
 import { ChevronRight, Flame, Gamepad2, Search, Shield, Trophy, Users } from 'lucide-react';
 import { useTournament } from '../context/TournamentContext';
 import { gameLabel, gameShort } from '../modules/games';
@@ -163,7 +165,7 @@ export default function TeamCompetitionPage() {
                           {activePlayers.map((player) => (
                             <li key={player.id}>
                               <Link
-                                to={`/player/${player.id}`}
+                                href={`/player/${player.id}`}
                                 className="flex min-w-0 items-center gap-2 rounded-md px-1 py-1 transition hover:bg-white/[0.05]"
                               >
                                 {player.photo ? (
@@ -245,7 +247,7 @@ export default function TeamCompetitionPage() {
                         </div>
                       )}
                       <Link
-                        to={`/team/${team.id}`}
+                        href={`/team/${team.id}`}
                         className="mt-2 flex items-center justify-between border-t border-white/10 pt-2 text-[8px] font-bold uppercase tracking-wider text-slate-400 transition hover:text-white"
                       >
                         <span className="inline-flex items-center gap-1.5">

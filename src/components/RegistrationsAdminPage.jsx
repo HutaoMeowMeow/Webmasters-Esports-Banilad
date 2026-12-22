@@ -1,5 +1,7 @@
+'use client';
+
 import { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import Link from 'next/link';
 import {
   AlertTriangle,
   BadgeCheck,
@@ -358,7 +360,7 @@ export default function RegistrationsAdminPage() {
           </p>
         </div>
         <Link
-          to="/manage-teams"
+          href="/manage-teams"
           className="shrink-0 rounded-md border border-slate-700 bg-slate-900/80 px-4 py-2 text-center text-[11px] font-bold text-slate-300 transition-colors hover:border-slate-500 hover:text-white"
         >
           Open Team Management

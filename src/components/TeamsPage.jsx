@@ -1,5 +1,8 @@
+'use client';
+
 import { useMemo, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import Link from 'next/link';
+import { useParams } from 'next/navigation';
 import {
   ArrowLeft,
   ChevronRight,
@@ -94,7 +97,7 @@ const TeamCard = ({ team, query }) => {
         <div className="flex items-center justify-between px-4 pt-3">
           <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-slate-500">Roster</p>
           <Link
-            to={`/team/${team.id}`}
+            href={`/team/${team.id}`}
             className="inline-flex items-center gap-1 text-[9px] font-bold uppercase tracking-wider text-[#8ed8ff] transition hover:text-white"
           >
             Team profile <ChevronRight className="h-3 w-3" />
@@ -105,7 +108,7 @@ const TeamCard = ({ team, query }) => {
             activePlayers.map((player) => (
               <li key={player.id}>
                 <Link
-                  to={`/player/${player.id}`}
+                  href={`/player/${player.id}`}
                   className="flex items-center gap-2.5 rounded-md px-1.5 py-1.5 transition hover:bg-white/[0.05]"
                 >
                   <PlayerAvatar player={player} />
@@ -315,7 +318,7 @@ export function PlayerProfilePage() {
     <div className="min-h-full bg-[#02040d] text-slate-100">
       <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:px-8">
         <Link
-          to="/teams"
+          href="/teams"
           className="inline-flex items-center gap-2 text-xs font-semibold text-slate-500 transition hover:text-white"
         >
           <ArrowLeft className="h-3.5 w-3.5" /> All teams
@@ -333,7 +336,7 @@ export function PlayerProfilePage() {
               )}
             </div>
             <Link
-              to={`/team/${player.team.id}`}
+              href={`/team/${player.team.id}`}
               className="mt-1 inline-flex items-center gap-1.5 text-xs text-sky-300 transition hover:text-sky-200"
             >
               <Shield className="h-3.5 w-3.5" /> {player.team.name} · {gameShort(player.team.game)}
@@ -358,7 +361,7 @@ export function PlayerProfilePage() {
               .map((member) => (
                 <li key={member.id}>
                   <Link
-                    to={`/player/${member.id}`}
+                    href={`/player/${member.id}`}
                     className={`flex items-center gap-3 px-4 py-3 transition hover:bg-white/[0.04] ${
                       member.id === player.id ? 'bg-[rgba(30,99,255,0.12)]' : ''
                     }`}

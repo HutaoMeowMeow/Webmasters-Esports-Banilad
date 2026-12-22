@@ -1,3 +1,5 @@
+'use client';
+
 import { useState } from 'react';
 import { ArrowRight, LockKeyhole, Mail, ShieldCheck } from 'lucide-react';
 
@@ -68,8 +70,8 @@ export default function AdminLoginPage({
 
           {!isConfigured && (
             <p role="status" className="text-sm text-amber-200">
-              Supabase is not connected yet. Add <code className="mx-1 rounded bg-slate-800 px-1.5 py-0.5 text-xs">VITE_SUPABASE_URL</code> and{' '}
-              <code className="rounded bg-slate-800 px-1.5 py-0.5 text-xs">VITE_SUPABASE_ANON_KEY</code>{' '}
+              Supabase is not connected yet. Add <code className="mx-1 rounded bg-slate-800 px-1.5 py-0.5 text-xs">NEXT_PUBLIC_SUPABASE_URL</code> and{' '}
+              <code className="rounded bg-slate-800 px-1.5 py-0.5 text-xs">NEXT_PUBLIC_SUPABASE_ANON_KEY</code>{' '}
               to <code className="rounded bg-slate-800 px-1.5 py-0.5 text-xs">.env.local</code> and restart the site.
             </p>
           )}

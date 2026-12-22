@@ -1,5 +1,7 @@
+'use client';
+
 import { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import Link from 'next/link';
 import { CalendarDays, ChevronRight, Crown, Flame, Gamepad2, Moon, Sun, Trophy } from 'lucide-react';
 import { useTournament } from '../context/TournamentContext';
 import { gameLabel, gameShort } from '../modules/games';
@@ -47,7 +49,7 @@ function StandingsGroup({ group, game, standings }) {
                   <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg border font-mono text-xs font-bold ${rankColor}`}>
                     {rank === 1 ? <Crown className="h-3.5 w-3.5" /> : String(rank).padStart(2, '0')}
                   </span>
-                  <Link to={`/team/${row.teamId}`} className="flex min-w-0 flex-1 items-center gap-3">
+                  <Link href={`/team/${row.teamId}`} className="flex min-w-0 flex-1 items-center gap-3">
                     {row.teamLogo ? (
                       <img src={row.teamLogo} alt="" className="h-9 w-9 shrink-0 rounded-lg border border-[#33343a] bg-[#17191d] object-cover" />
                     ) : (
@@ -138,13 +140,22 @@ export default function LeagueStandingsPage({ initialView, initialPhase, results
   useEffect(() => {
     if (initialPhase) setPhase(initialPhase);
   }, [initialPhase]);
-  const [theme, setTheme] = useState(
-    () => window.localStorage.getItem(THEME_STORAGE_KEY) === 'light' ? 'light' : 'dark'
-  );
+  const [theme, setTheme] = useState(() => {
+    if (typeof window === 'undefined') return 'dark';
+    try {
+      return window.localStorage.getItem(THEME_STORAGE_KEY) === 'light' ? 'light' : 'dark';
+    } catch {
+      return 'dark';
+    }
+  });
 
   const toggleTheme = () => {
     const nextTheme = theme === 'dark' ? 'light' : 'dark';
-    window.localStorage.setItem(THEME_STORAGE_KEY, nextTheme);
+    try {
+      window.localStorage.setItem(THEME_STORAGE_KEY, nextTheme);
+    } catch {
+      // Theme persistence is best-effort only.
+    }
     setTheme(nextTheme);
   };
 
@@ -356,7 +367,7 @@ export default function LeagueStandingsPage({ initialView, initialPhase, results
                     </h2>
                     <p className="mt-1 text-[10px] text-slate-500">{gameShort(activeGame)} group stage · {currentMatchesForGroup.length} matches</p>
                   </div>
-                  <Link to="/admin" className="inline-flex shrink-0 items-center gap-1 text-[10px] font-bold text-slate-400 hover:text-white">
+                  <Link href="/admin" className="inline-flex shrink-0 items-center gap-1 text-[10px] font-bold text-slate-400 hover:text-white">
                     Official results <ChevronRight className="h-3 w-3" />
                   </Link>
                 </div>

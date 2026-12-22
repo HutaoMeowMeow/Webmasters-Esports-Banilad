@@ -1,6 +1,8 @@
+'use client';
+
 import { useMemo } from 'react';
 import { CalendarDays, ChevronRight, Crown, Gamepad2, Medal, Swords, Trophy, Users } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import Link from 'next/link';
 import { useTournament } from '../context/TournamentContext';
 import { gameShort } from '../modules/games';
 import { getNextUpcomingMatch } from '../modules/tournamentStatus';
@@ -70,10 +72,10 @@ export default function IntramuralsOverview() {
           <p className="mt-3 font-display text-xs tracking-[0.34em] text-[#9ec1ff]">MLBB • VALORANT</p>
           <p className="mt-4 font-display text-[11px] tracking-[0.4em] text-slate-300">COMPETE. CONQUER. REPRESENT.</p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <Link to="/intramurals/schedule" className="esports-btn inline-flex items-center gap-2 bg-[#1e63ff] px-6 py-3 text-white hover:bg-[#1d4ed8]">
+            <Link href="/intramurals/schedule" className="esports-btn inline-flex items-center gap-2 bg-[#1e63ff] px-6 py-3 text-white hover:bg-[#1d4ed8]">
               VIEW SCHEDULE <ChevronRight className="h-4 w-4" />
             </Link>
-            <Link to="/intramurals/standings" className="esports-btn inline-flex items-center gap-2 border border-white/20 bg-white/[0.04] px-6 py-3 text-white hover:border-[#1e63ff]">
+            <Link href="/intramurals/standings" className="esports-btn inline-flex items-center gap-2 border border-white/20 bg-white/[0.04] px-6 py-3 text-white hover:border-[#1e63ff]">
               VIEW STANDINGS
             </Link>
           </div>
@@ -98,7 +100,7 @@ export default function IntramuralsOverview() {
               <p className="mt-2 truncate font-display text-lg font-black text-white">
                 {model.next.teamA?.name || 'TBD'} <span className="mx-2 text-slate-500">VS</span> {model.next.teamB?.name || 'TBD'}
               </p>
-              <Link to="/intramurals/schedule" className="esports-btn mt-4 inline-flex items-center gap-2 border border-[rgba(30,99,255,0.5)] bg-[rgba(30,99,255,0.1)] px-4 py-2 text-white hover:bg-[rgba(30,99,255,0.2)]">
+              <Link href="/intramurals/schedule" className="esports-btn mt-4 inline-flex items-center gap-2 border border-[rgba(30,99,255,0.5)] bg-[rgba(30,99,255,0.1)] px-4 py-2 text-white hover:bg-[rgba(30,99,255,0.2)]">
                 FULL SCHEDULE <ChevronRight className="h-4 w-4" />
               </Link>
             </div>
@@ -136,7 +138,7 @@ export default function IntramuralsOverview() {
                   </div>
                 ) : null
               )}
-              <Link to="/intramurals/standings" className="esports-btn inline-flex items-center gap-2 border border-white/15 px-4 py-2 text-slate-200 hover:border-[#1e63ff] hover:text-white">
+              <Link href="/intramurals/standings" className="esports-btn inline-flex items-center gap-2 border border-white/15 px-4 py-2 text-slate-200 hover:border-[#1e63ff] hover:text-white">
                 FULL STANDINGS <ChevronRight className="h-4 w-4" />
               </Link>
             </div>
@@ -156,7 +158,7 @@ export default function IntramuralsOverview() {
             <li className="flex gap-3"><span className="font-display font-black text-white">02</span> Playoffs decide the finalists.</li>
             <li className="flex gap-3"><span className="font-display font-black text-white">03</span> Grand finals crown one champion per title.</li>
           </ol>
-          <Link to="/intramurals/bracket" className="esports-btn mt-4 inline-flex items-center gap-2 border border-white/15 px-4 py-2 text-slate-200 hover:border-[#1e63ff] hover:text-white">
+          <Link href="/intramurals/bracket" className="esports-btn mt-4 inline-flex items-center gap-2 border border-white/15 px-4 py-2 text-slate-200 hover:border-[#1e63ff] hover:text-white">
             VIEW BRACKET <ChevronRight className="h-4 w-4" />
           </Link>
         </section>
@@ -182,7 +184,7 @@ export default function IntramuralsOverview() {
                   </div>
                 );
               })}
-              <Link to="/intramurals/results" className="esports-btn inline-flex items-center gap-2 border border-white/15 px-4 py-2 text-slate-200 hover:border-[#1e63ff] hover:text-white">
+              <Link href="/intramurals/results" className="esports-btn inline-flex items-center gap-2 border border-white/15 px-4 py-2 text-slate-200 hover:border-[#1e63ff] hover:text-white">
                 ALL RESULTS <ChevronRight className="h-4 w-4" />
               </Link>
             </div>

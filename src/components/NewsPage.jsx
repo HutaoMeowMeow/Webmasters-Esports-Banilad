@@ -1,3 +1,5 @@
+'use client';
+
 import { useMemo, useState } from 'react';
 import { AlertTriangle, Megaphone, Search } from 'lucide-react';
 import { useAnnouncements } from '../hooks/useAnnouncements';

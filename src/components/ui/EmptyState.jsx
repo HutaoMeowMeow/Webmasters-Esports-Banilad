@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import Link from 'next/link';
 
 export default function EmptyState({ icon: Icon, heading, description, actionTo, actionLabel }) {
   return (
@@ -14,7 +14,7 @@ export default function EmptyState({ icon: Icon, heading, description, actionTo,
       )}
       {actionTo && actionLabel && (
         <Link
-          to={actionTo}
+          href={actionTo}
           className="esports-btn mt-5 inline-flex items-center gap-2 border border-[rgba(30,99,255,0.45)] bg-[rgba(30,99,255,0.1)] px-4 py-2 text-white hover:bg-[rgba(30,99,255,0.2)]"
         >
           {actionLabel}
