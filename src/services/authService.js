@@ -53,7 +53,7 @@ const mapAnnouncement = (row) => row
       body: row.content ?? '',
       image: row.image_url ?? null,
       published: Boolean(row.published),
-      author: row.author_id ?? null,
+      author: null, // internal auth column is not exposed to public reads
       category: row.category ?? 'Announcement',
       createdAt: row.created_at ?? null,
       updatedAt: row.updated_at ?? null,
@@ -206,13 +206,12 @@ export const profileService = {
     return mapProfile(data);
   },
 
-  async getRoles(userId) {
+  async getRoles() {
     if (!isSupabaseReady()) return [];
-    const { data, error } = await requireClient()
-      .from('user_roles')
-      .select('role')
-      .eq('user_id', userId);
+    const { data, error } = await requireClient().rpc('get_my_roles');
     if (error) throw new Error(error.message);
-    return (data || []).map((row) => row.role);
+    return (data || [])
+      .map((row) => (typeof row === 'string' ? row : row?.role))
+      .filter(Boolean);
   },
 };

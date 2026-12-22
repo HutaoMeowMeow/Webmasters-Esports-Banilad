@@ -309,7 +309,7 @@ export default function TeamRosterManager({ team, onClose }) {
                 <label className="mt-1 inline-flex cursor-pointer items-center gap-1 text-[10px] font-bold text-sky-300 hover:text-sky-200">
                   <Camera className="h-3 w-3" />
                   {photo ? 'Change photo' : 'Choose photo'}
-                  <input type="file" accept="image/*" onChange={handlePhoto} className="sr-only" />
+                  <input type="file" accept="image/png,image/jpeg,image/jpg,image/webp" onChange={handlePhoto} className="sr-only" />
                 </label>
               </div>
               {photo && (

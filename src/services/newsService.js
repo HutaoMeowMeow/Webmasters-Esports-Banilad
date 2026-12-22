@@ -12,6 +12,9 @@ const unwrap = (response, action) => {
   return response?.data ?? null;
 };
 
+const ANNOUNCEMENT_COLUMNS =
+  'id, title, slug, excerpt, content, image_url, published, category, featured, created_at, updated_at';
+
 const sortNewestFirst = (items) =>
   [...items].sort((a, b) => new Date(a.createdAt || 0) - new Date(b.createdAt || 0));
 
@@ -24,7 +27,7 @@ export const newsService = {
     if (!isSupabaseReady()) return [];
     let query = requireClient()
       .from('announcements')
-      .select('*')
+      .select(ANNOUNCEMENT_COLUMNS)
       .order('created_at', { ascending: false });
     if (publishedOnly) query = query.eq('published', true);
     const { data, error } = await query;
@@ -37,7 +40,7 @@ export const newsService = {
       body: row.content ?? '',
       image: row.image_url ?? null,
       published: Boolean(row.published),
-      author: row.author_id ?? null,
+      author: null, // internal auth column is not exposed to public reads
       category: row.category ?? 'Announcement',
       createdAt: row.created_at ?? null,
     }));
@@ -87,7 +90,7 @@ export const newsService = {
           author_id: authorId || null,
           category: payload.category || 'Announcement',
         })
-        .select('*')
+        .select(ANNOUNCEMENT_COLUMNS)
         .single(),
       'create announcement'
     );
@@ -109,7 +112,7 @@ export const newsService = {
           category: payload.category || 'Announcement',
         })
         .eq('id', announcementId)
-        .select('*')
+        .select(ANNOUNCEMENT_COLUMNS)
         .single(),
       'update announcement'
     );

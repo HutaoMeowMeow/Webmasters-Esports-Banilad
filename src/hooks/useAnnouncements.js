@@ -28,7 +28,11 @@ export function useAnnouncements({ publishedOnly = true } = {}) {
         console.error('Could not load announcements', snapshotError);
         setAnnouncements([]);
         setLoading(false);
-        setError(snapshotError.message || 'Could not load announcements.');
+        setError(
+          publishedOnly
+            ? 'News is temporarily unavailable. Please try again later.'
+            : snapshotError.message || 'Could not load announcements.'
+        );
       },
       { publishedOnly }
     );

@@ -378,23 +378,28 @@ export const TournamentProvider = ({ children }) => {
     }
     let cancelled = false;
     supabase
-      .from('user_roles')
-      .select('role')
-      .eq('user_id', user.id)
-      .in('role', ['organizer', 'admin'])
-      .limit(1)
+      .rpc('is_organizer')
       .then(({ data, error }) => {
         if (cancelled) return;
-        if (error) return;
-        if ((data || []).length === 0) {
+        const authorized = !error && data === true;
+        if (!authorized) {
           setWritesBlocked(true);
           setCloudStatus('local');
           setCloudError(
-            'This account is not registered as an organizer, so cloud saves are disabled. Tournament data is stored on this device only.'
+            error
+              ? 'Could not verify organizer access, so cloud saves are disabled. Tournament data is stored on this device only.'
+              : 'This account is not registered as an organizer, so cloud saves are disabled. Tournament data is stored on this device only.'
           );
         }
       })
-      .catch(() => {});
+      .catch(() => {
+        if (cancelled) return;
+        setWritesBlocked(true);
+        setCloudStatus('local');
+        setCloudError(
+          'Could not verify organizer access, so cloud saves are disabled. Tournament data is stored on this device only.'
+        );
+      });
     return () => {
       cancelled = true;
     };

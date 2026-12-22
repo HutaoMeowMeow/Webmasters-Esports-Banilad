@@ -314,7 +314,7 @@ export default function NewsAdminPage() {
                 {uploading ? 'Processing…' : form.image ? 'Replace image' : 'Upload image'}
                 <input
                   type="file"
-                  accept="image/*"
+                  accept="image/png,image/jpeg,image/jpg,image/webp"
                   className="hidden"
                   onChange={(event) => handleImageFile(event.target.files?.[0])}
                 />

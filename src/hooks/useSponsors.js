@@ -25,7 +25,7 @@ export function useSponsors({ activeOnly = false } = {}) {
       },
       (snapshotError) => {
         const message = snapshotError?.message || 'Could not load sponsors.';
-        // A missing migration is an expected setup state, not an app crash.
+        // Keep diagnostics in logs; visitors get a friendly public message.
         if (message.includes('not ready') || message.includes('not configured')) {
           console.warn('Sponsors are unavailable:', message);
         } else {
@@ -33,7 +33,11 @@ export function useSponsors({ activeOnly = false } = {}) {
         }
         setSponsors([]);
         setLoading(false);
-        setError(message);
+        setError(
+          activeOnly
+            ? 'Sponsors are temporarily unavailable. Please try again later.'
+            : message
+        );
       },
       { activeOnly }
     );

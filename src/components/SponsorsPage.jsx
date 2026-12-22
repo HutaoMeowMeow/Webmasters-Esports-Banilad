@@ -75,7 +75,8 @@ export default function SponsorsPage() {
           )}
           {error && (
             <p className="mt-5 flex items-start gap-2 rounded-lg border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-xs font-semibold text-rose-200">
-              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" /> {error}
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" /> Sponsors are temporarily
+              unavailable. Please try again later.
             </p>
           )}
 

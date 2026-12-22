@@ -501,7 +501,7 @@ export default function TeamManagement() {
               <input
                 type="file"
                 name="logo"
-                accept="image/*"
+                accept="image/png,image/jpeg,image/jpg,image/webp"
                 id="logo-input"
                 onChange={handleLogoChange}
                 className="w-full text-xs text-slate-400 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-slate-800 file:text-slate-200 hover:file:bg-slate-700"

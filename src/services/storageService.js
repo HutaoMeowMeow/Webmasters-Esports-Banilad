@@ -15,7 +15,7 @@ const BUCKETS = {
   'sponsor-logos': 'sponsor-logos',
 };
 
-const ALLOWED_TYPES = ['image/png', 'image/jpeg', 'image/webp', 'image/svg+xml'];
+const ALLOWED_TYPES = ['image/png', 'image/jpeg', 'image/webp'];
 const ALLOWED_TYPES_BY_BUCKET = {
   'sponsor-logos': ['image/png', 'image/jpeg', 'image/webp'],
 };
@@ -31,11 +31,7 @@ const sanitizeFile = (file, bucket) => {
   if (!file) throw new Error('No file selected.');
   const allowed = ALLOWED_TYPES_BY_BUCKET[bucket] || ALLOWED_TYPES;
   if (!allowed.includes(file.type)) {
-    throw new Error(
-      bucket === 'sponsor-logos'
-        ? 'Only PNG, JPG, JPEG or WebP images are allowed.'
-        : 'Only PNG, JPG, WEBP or SVG images are allowed.'
-    );
+    throw new Error('Only PNG, JPG, JPEG or WebP images are allowed.');
   }
   const limit = MAX_SIZES[bucket] ?? 2 * 1024 * 1024;
   if (file.size > limit) {

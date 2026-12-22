@@ -22,7 +22,7 @@ import { useToast } from '../ui/Toast';
 const EMPTY_FORM = { name: '', abbr: '', description: '', logo: '' };
 
 export default function CoursesAdminPage() {
-  const { courses, loading, error, configured } = useCourses();
+  const { courses, loading, error, configured } = useCourses({ admin: true });
   const toast = useToast();
   const [form, setForm] = useState(EMPTY_FORM);
   const [editingId, setEditingId] = useState(null);
@@ -240,7 +240,7 @@ export default function CoursesAdminPage() {
                   {uploading ? 'Processing…' : 'Upload logo'}
                   <input
                     type="file"
-                    accept="image/*"
+                    accept="image/png,image/jpeg,image/jpg,image/webp"
                     className="hidden"
                     onChange={(event) => handleLogoFile(event.target.files?.[0])}
                   />

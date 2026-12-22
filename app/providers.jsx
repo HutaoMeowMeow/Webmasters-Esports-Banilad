@@ -5,6 +5,7 @@ import { TournamentProvider } from '../src/context/TournamentContext';
 import { SupabaseAuthProvider } from '../src/context/SupabaseAuthContext';
 import { ToastProvider } from '../src/components/ui/Toast';
 import EsportsLayout from '../src/components/EsportsLayout';
+import ContentProtection from '../src/components/ContentProtection';
 
 class ErrorBoundary extends Component {
   constructor(props) {
@@ -72,6 +73,7 @@ export default function Providers({ children }) {
           <ToastProvider>
             <LegacyHashRedirect />
             <EsportsLayout>{children}</EsportsLayout>
+            <ContentProtection />
           </ToastProvider>
         </TournamentProvider>
       </SupabaseAuthProvider>

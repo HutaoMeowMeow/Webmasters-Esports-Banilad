@@ -12,9 +12,9 @@ const unwrap = (response, action) => {
   return response?.data ?? null;
 };
 
-// Submits an OIC registration. Public insert is allowed by RLS only when the
-// row is pending and carries the required roster/oic metadata; everything
-// else is rejected by PostgreSQL.
+// Submits an OIC registration on behalf of an authenticated organizer.
+// There is no public registration form. PostgreSQL accepts rows only when the
+// caller is an organizer and the row carries the required roster/OIC metadata.
 export const submitRegistration = async (payload) => {
   if (!isSupabaseReady()) {
     throw new Error('Supabase is not configured. Add NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY to .env.local.');

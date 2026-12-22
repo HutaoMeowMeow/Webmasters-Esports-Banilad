@@ -14,6 +14,8 @@ import { useToast } from './ui/Toast';
 import ConfirmModal from './ui/ConfirmModal';
 import { isSupabaseReady } from '../lib/supabase';
 import {
+  getDirectory,
+  getOrganizers,
   grantOrganizer,
   revokeOrganizer,
   subscribeToDirectory,
@@ -21,8 +23,9 @@ import {
 } from '../services/accessService';
 
 const formatLastSeen = (timestamp) => {
-  const date = timestamp?.toDate?.();
-  if (!date) return 'Never signed in';
+  if (!timestamp) return 'Never signed in';
+  const date = typeof timestamp?.toDate === 'function' ? timestamp.toDate() : new Date(timestamp);
+  if (Number.isNaN(date.getTime())) return 'Never signed in';
   return date.toLocaleString('en-PH', {
     month: 'short',
     day: 'numeric',
@@ -54,7 +57,7 @@ function OrganizerSwitch({ checked, disabled, busy, onToggle, label }) {
 }
 
 export default function AccessControlPage() {
-  const { user } = useSupabaseAuth();
+  const { user, isAdmin } = useSupabaseAuth();
   const toast = useToast();
   const [directory, setDirectory] = useState(null);
   const [organizers, setOrganizers] = useState(null);
@@ -81,29 +84,46 @@ export default function AccessControlPage() {
   const accounts = useMemo(() => {
     const map = new Map();
     (directory || []).forEach((entry) => {
-      map.set(entry.id, {
-        uid: entry.id,
+      const uid = entry.uid || entry.id;
+      if (!uid) return;
+      map.set(uid, {
+        uid,
         email: entry.email || '',
         lastSignInAt: entry.lastSignInAt || null,
-        organizer: false,
+        organizer: Boolean(entry.organizer),
+        roles: entry.roles || [],
       });
     });
     (organizers || []).forEach((entry) => {
-      const existing = map.get(entry.id);
-      map.set(entry.id, {
-        uid: entry.id,
+      const uid = entry.uid || entry.id;
+      if (!uid) return;
+      const existing = map.get(uid);
+      map.set(uid, {
+        uid,
         email: existing?.email || entry.email || '',
-        lastSignInAt: existing?.lastSignInAt || null,
+        lastSignInAt: existing?.lastSignInAt || entry.lastSignInAt || null,
         organizer: true,
+        roles: existing?.roles || entry.roles || [entry.role].filter(Boolean),
       });
     });
     return [...map.values()].sort((a, b) => a.email.localeCompare(b.email));
   }, [directory, organizers]);
 
-  const organizerCount = organizers?.length || 0;
+  const organizerCount = accounts.filter((account) => account.organizer).length;
+
+  const refreshAccounts = async () => {
+    const [nextDirectory, nextOrganizers] = await Promise.all([
+      getDirectory(),
+      getOrganizers(),
+    ]);
+    setDirectory(nextDirectory);
+    setOrganizers(nextOrganizers);
+  };
 
   const handleToggle = (account) => {
     if (account.uid === user?.id) return;
+    const isAdminAccount = account.roles?.includes('admin');
+    if (isAdminAccount && !isAdmin) return;
     if (account.organizer) {
       if (organizerCount <= 1) return;
       setRevokeTarget(account);
@@ -111,7 +131,14 @@ export default function AccessControlPage() {
     }
     setBusyId(account.uid);
     grantOrganizer(account.uid)
-      .then(() => toast.success(`${account.email || account.uid} is now an organizer.`))
+      .then(async () => {
+        toast.success(`${account.email || account.uid} is now an organizer.`);
+        try {
+          await refreshAccounts();
+        } catch (refreshError) {
+          console.warn('Could not refresh access directory', refreshError);
+        }
+      })
       .catch((error) => {
         console.error('Could not grant organizer', error);
         toast.error(error.message || 'Could not grant organizer access.');
@@ -125,6 +152,11 @@ export default function AccessControlPage() {
     try {
       await revokeOrganizer(revokeTarget.uid);
       toast.success(`${revokeTarget.email || revokeTarget.uid} is no longer an organizer.`);
+      try {
+        await refreshAccounts();
+      } catch (refreshError) {
+        console.warn('Could not refresh access directory', refreshError);
+      }
     } catch (error) {
       console.error('Could not revoke organizer', error);
       toast.error(error.message || 'Could not revoke organizer access.');
@@ -199,8 +231,9 @@ export default function AccessControlPage() {
           ) : (
             accounts.map((account) => {
               const isSelf = account.uid === user?.id;
+              const isAdminAccount = account.roles?.includes('admin');
               const isLastOrganizer = account.organizer && organizerCount <= 1;
-              const locked = isSelf || isLastOrganizer;
+              const locked = isSelf || isLastOrganizer || (isAdminAccount && !isAdmin);
               return (
                 <div
                   key={account.uid}
@@ -230,7 +263,7 @@ export default function AccessControlPage() {
                   <div className="flex items-center justify-end gap-2">
                     {locked && (
                       <span className="text-[9px] font-bold uppercase tracking-wider text-slate-600">
-                        {isSelf ? 'Locked (you)' : 'Last one'}
+                        {isSelf ? 'Locked (you)' : isAdminAccount && !isAdmin ? 'Admin only' : 'Last one'}
                       </span>
                     )}
                     <OrganizerSwitch

@@ -1,5 +1,6 @@
 import 'bootstrap-icons/font/bootstrap-icons.css';
 import '../src/index.css';
+import { Analytics } from "@vercel/analytics/next";
 import Providers from './providers';
 import {
   DEFAULT_DESCRIPTION,
@@ -11,7 +12,7 @@ import {
 export const metadata = {
   metadataBase: new URL(getSiteUrl()),
   title: {
-    default: `${SITE_NAME} | University of Cebu Intramurals`,
+    default: SITE_NAME,
     template: `%s | ${SITE_NAME}`,
   },
   description: DEFAULT_DESCRIPTION,
@@ -30,13 +31,13 @@ export const metadata = {
     type: 'website',
     locale: 'en_PH',
     siteName: SITE_NAME,
-    title: `${SITE_NAME} | University of Cebu Intramurals`,
+    title: SITE_NAME,
     description: DEFAULT_DESCRIPTION,
     images: [DEFAULT_OG_IMAGE],
   },
   twitter: {
     card: 'summary_large_image',
-    title: `${SITE_NAME} | University of Cebu Intramurals`,
+    title: SITE_NAME,
     description: DEFAULT_DESCRIPTION,
     images: [DEFAULT_OG_IMAGE.url],
   },
@@ -116,6 +117,7 @@ export default function RootLayout({ children }) {
         <div id="root">
           <Providers>{children}</Providers>
         </div>
+        <Analytics />
       </body>
     </html>
   );

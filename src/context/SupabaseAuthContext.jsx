@@ -19,18 +19,16 @@ export function SupabaseAuthProvider({ children }) {
   const [roleError, setRoleError] = useState('');
   const [rolesLoading, setRolesLoading] = useState(false);
 
-  const resolveRoles = useCallback(async (userId) => {
-    const { data, error: rolesError } = await supabase
-      .from('user_roles')
-      .select('role')
-      .eq('user_id', userId);
-    if (rolesError) {
+  const resolveRoles = useCallback(async () => {
+    try {
+      const nextRoles = await authService.getRoles();
+      setRoleError('');
+      return nextRoles;
+    } catch (rolesError) {
       console.error('Could not load user roles', rolesError);
       setRoleError(rolesError.message || 'Could not verify organizer access.');
       return [];
     }
-    setRoleError('');
-    return (data || []).map((row) => row.role);
   }, []);
 
   useEffect(() => {
@@ -61,7 +59,7 @@ export function SupabaseAuthProvider({ children }) {
         setRolesLoading(true);
         try {
           const [rolesResult, profileResult] = await Promise.all([
-            resolveRoles(data.session.user.id),
+            resolveRoles(),
             profileService.getProfile(data.session.user.id),
           ]);
           if (cancelled) return;
@@ -88,7 +86,7 @@ export function SupabaseAuthProvider({ children }) {
       setRolesLoading(true);
       try {
         const [rolesResult, profileResult] = await Promise.all([
-          resolveRoles(nextSession.user.id),
+          resolveRoles(),
           profileService.getProfile(nextSession.user.id),
         ]);
         setRoles(rolesResult);
@@ -147,7 +145,7 @@ export function SupabaseAuthProvider({ children }) {
     }
     setRolesLoading(true);
     try {
-      const next = await resolveRoles(targetId);
+      const next = await resolveRoles();
       setRoles(next);
       return next;
     } finally {

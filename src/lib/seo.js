@@ -40,11 +40,11 @@ export function buildPageMetadata({
   authors,
   keywords,
 } = {}) {
-  const fullTitle = title ? `${title} | ${SITE_NAME}` : `${SITE_NAME} | University of Cebu Intramurals`;
+  const fullTitle = title ? `${title} | ${SITE_NAME}` : SITE_NAME;
   const ogImage = typeof image === 'string' ? { url: image, alt: SITE_NAME } : image;
 
   return {
-    title: title ? { absolute: fullTitle } : { absolute: fullTitle },
+    title: { absolute: fullTitle },
     description,
     keywords,
     alternates: {

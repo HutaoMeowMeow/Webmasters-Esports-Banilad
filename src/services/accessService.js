@@ -7,79 +7,35 @@ const requireClient = () => {
   return supabase;
 };
 
-const unwrap = (response, action) => {
-  if (response?.error) throw new Error(response.error.message || `${action} failed.`);
-  return response?.data ?? null;
+const ROLE_PRIORITY = ['admin', 'organizer', 'student'];
+
+const sortRoles = (roles) => {
+  const list = Array.isArray(roles) ? [...roles] : [];
+  return [...new Set(list)].sort((a, b) => {
+    const ai = ROLE_PRIORITY.indexOf(a);
+    const bi = ROLE_PRIORITY.indexOf(b);
+    return (ai === -1 ? 99 : ai) - (bi === -1 ? 99 : bi) || a.localeCompare(b);
+  });
 };
 
-// Called when a signed-in account appears in the Access Control directory.
-// The profiles upsert policy allows a user to write their own row.
-export const upsertProfile = (userId) => {
-  if (!isSupabaseReady() || !userId) return Promise.resolve(null);
-  return requireClient()
-    .from('profiles')
-    .upsert({ id: userId }, { onConflict: 'id', ignoreDuplicates: true })
-    .then(() => null)
-    .catch((error) => {
-      // Sign-in directory failures must never break authentication.
-      console.warn('Could not create sign-in directory entry', error?.message || error);
-      return null;
-    });
+const mapDirectoryRow = (row) => {
+  const roles = sortRoles(row?.roles);
+  return {
+    id: row.user_id,
+    uid: row.user_id,
+    email: row.email || '',
+    lastSignInAt: row.last_sign_in_at || null,
+    organizer: roles.includes('organizer') || roles.includes('admin'),
+    roles,
+  };
 };
-
-const directoryRows = (rows) =>
-  (rows || []).map((row) => ({
-    uid: row.id,
-    email: row.email ?? null,
-    lastSignInAt: row.last_sign_in_at ?? null,
-    organizer: Boolean(row.organizer),
-    roles: row.roles ?? [],
-  }));
 
 export const accessService = {
   async getDirectory() {
     if (!isSupabaseReady()) return [];
-    const { data: profiles, error: profileError } = await requireClient()
-      .from('profiles')
-      .select('id, full_name, username, avatar_url, created_at')
-      .order('full_name', { ascending: true });
-    if (profileError) throw new Error(profileError.message);
-
-    const { data: roles, error: roleError } = await requireClient()
-      .from('user_roles')
-      .select('user_id, role');
-    if (roleError) throw new Error(roleError.message);
-
-    const roleMap = new Map();
-    (roles || []).forEach((row) => {
-      if (!roleMap.has(row.user_id)) roleMap.set(row.user_id, []);
-      roleMap.get(row.user_id).push(row.role);
-    });
-
-    // The sign-in directory is built from auth.users so it includes accounts
-    // that have never created a profile. Only organizers can read this table.
-    const { data: authUsers, error: authError } = await requireClient()
-      .from('auth.users')
-      .select('id, email, last_sign_in_at')
-      .order('last_sign_in_at', { ascending: false, nullsFirst: false });
-    if (authError) throw new Error(authError.message);
-
-    const byId = new Map((profiles || []).map((row) => [row.id, row]));
-    const merged = (authUsers || []).map((user) => {
-      const profile = byId.get(user.id);
-      return {
-        uid: user.id,
-        email: user.email ?? profile?.username ?? null,
-        lastSignInAt: user.last_sign_in_at ?? null,
-        organizer: (roleMap.get(user.id) || []).includes('organizer')
-          || (roleMap.get(user.id) || []).includes('admin'),
-        roles: roleMap.get(user.id) || [],
-        profile,
-      };
-    });
-
-    const known = merged.filter((entry) => entry.email || entry.profile);
-    return directoryRows(known);
+    const { data, error } = await requireClient().rpc('list_account_directory');
+    if (error) throw new Error(error.message || 'Could not load the account directory.');
+    return (data || []).map(mapDirectoryRow);
   },
 
   subscribeToDirectory(onData, onError) {
@@ -89,15 +45,21 @@ export const accessService = {
     }
     const client = requireClient();
     let active = true;
+    const refresh = () => {
+      accessService
+        .getDirectory()
+        .then((rows) => {
+          if (active) onData(rows);
+        })
+        .catch((error) => {
+          if (active) onError?.(error);
+        });
+    };
     const channel = client
       .channel('access-directory')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'profiles' }, () => {
-        accessService.getDirectory().then(onData).catch(onError);
-      })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'user_roles' }, refresh)
       .subscribe();
-    if (active) {
-      accessService.getDirectory().then(onData).catch(onError);
-    }
+    refresh();
     return () => {
       active = false;
       client.removeChannel(channel);
@@ -105,26 +67,20 @@ export const accessService = {
   },
 
   async getOrganizers() {
-    if (!isSupabaseReady()) return [];
-    const { data, error } = await requireClient()
-      .from('user_roles')
-      .select('user_id, role, created_at')
-      .in('role', ['organizer', 'admin'])
-      .order('created_at', { ascending: true });
-    if (error) throw new Error(error.message);
-
-    const { data: profiles } = await requireClient()
-      .from('profiles')
-      .select('id, full_name, username, avatar_url');
-    const profileMap = new Map((profiles || []).map((row) => [row.id, row]));
-
-    return (data || []).map((row) => ({
-      uid: row.user_id,
-      email: profileMap.get(row.user_id)?.username ?? null,
-      fullName: profileMap.get(row.user_id)?.full_name ?? null,
-      role: row.role,
-      createdAt: row.created_at ?? null,
-    }));
+    const directory = await accessService.getDirectory();
+    return directory
+      .filter((entry) => entry.organizer)
+      .map((entry) => ({
+        id: entry.uid,
+        uid: entry.uid,
+        email: entry.email,
+        lastSignInAt: entry.lastSignInAt,
+        organizer: true,
+        roles: entry.roles,
+        fullName: null,
+        role: entry.roles.includes('admin') ? 'admin' : 'organizer',
+        createdAt: null,
+      }));
   },
 
   subscribeToOrganizers(onData, onError) {
@@ -134,15 +90,21 @@ export const accessService = {
     }
     const client = requireClient();
     let active = true;
+    const refresh = () => {
+      accessService
+        .getOrganizers()
+        .then((rows) => {
+          if (active) onData(rows);
+        })
+        .catch((error) => {
+          if (active) onError?.(error);
+        });
+    };
     const channel = client
       .channel('access-organizers')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'user_roles' }, () => {
-        accessService.getOrganizers().then(onData).catch(onError);
-      })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'user_roles' }, refresh)
       .subscribe();
-    if (active) {
-      accessService.getOrganizers().then(onData).catch(onError);
-    }
+    refresh();
     return () => {
       active = false;
       client.removeChannel(channel);
@@ -153,7 +115,7 @@ export const accessService = {
     if (!isSupabaseReady()) throw new Error('Supabase is not configured.');
     const { data, error } = await requireClient()
       .rpc('grant_organizer', { target_user_id: userId });
-    if (error) throw new Error(error.message);
+    if (error) throw new Error(error.message || 'Could not grant organizer access.');
     return data;
   },
 
@@ -161,29 +123,23 @@ export const accessService = {
     if (!isSupabaseReady()) throw new Error('Supabase is not configured.');
     const { data, error } = await requireClient()
       .rpc('revoke_organizer', { target_user_id: userId });
-    if (error) throw new Error(error.message);
+    if (error) throw new Error(error.message || 'Could not revoke organizer access.');
     return data;
   },
 };
 
+export const getDirectory = () => accessService.getDirectory();
+export const getOrganizers = () => accessService.getOrganizers();
+
 export const grantOrganizer = async (userId) => {
-  if (!isSupabaseReady()) throw new Error('Supabase is not configured.');
-  const { data, error } = await requireClient()
-    .rpc('grant_organizer', { target_user_id: userId });
-  if (error) throw new Error(error.message);
-  return data;
+  return accessService.grantOrganizer(userId);
 };
 
 export const revokeOrganizer = async (userId) => {
-  if (!isSupabaseReady()) throw new Error('Supabase is not configured.');
-  const { data, error } = await requireClient()
-    .rpc('revoke_organizer', { target_user_id: userId });
-  if (error) throw new Error(error.message);
-  return data;
+  return accessService.revokeOrganizer(userId);
 };
 
 export const subscribeToDirectory = (onData, onError) => accessService.subscribeToDirectory(onData, onError);
-
 export const subscribeToOrganizers = (onData, onError) => accessService.subscribeToOrganizers(onData, onError);
 
 export const describeCloudError = (error) => {
@@ -211,16 +167,11 @@ export const stableStringify = (value) => {
   return JSON.stringify(value);
 };
 
-const fetchIsOrganizer = async (userId) => {
-  if (!isSupabaseReady() || !userId) return false;
-  const { data, error } = await requireClient()
-    .from('user_roles')
-    .select('role')
-    .eq('user_id', userId)
-    .in('role', ['organizer', 'admin'])
-    .limit(1);
+const fetchIsOrganizer = async () => {
+  if (!isSupabaseReady()) return false;
+  const { data, error } = await requireClient().rpc('is_organizer');
   if (error) throw new Error(error.message);
-  return (data || []).length > 0;
+  return data === true;
 };
 
 export const subscribeToOrganizerStatus = (userId, onData, onError) => {
@@ -230,17 +181,37 @@ export const subscribeToOrganizerStatus = (userId, onData, onError) => {
   }
   const client = requireClient();
   let active = true;
+  const refresh = () => {
+    fetchIsOrganizer()
+      .then((value) => {
+        if (active) onData?.(value);
+      })
+      .catch((error) => {
+        if (active) onError?.(error);
+      });
+  };
   const channel = client
     .channel(`organizer-status-${userId}`)
-    .on('postgres_changes', { event: '*', schema: 'public', table: 'user_roles', filter: `user_id=eq.${userId}` }, () => {
-      fetchIsOrganizer(userId).then(onData).catch(onError);
-    })
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'user_roles' }, refresh)
     .subscribe();
-  if (active) {
-    fetchIsOrganizer(userId).then(onData).catch(onError);
-  }
+  refresh();
   return () => {
     active = false;
     client.removeChannel(channel);
   };
+};
+
+// Called when a signed-in account appears in the Access Control directory.
+// The profiles upsert policy allows a user to write their own row.
+export const upsertProfile = (userId) => {
+  if (!isSupabaseReady() || !userId) return Promise.resolve(null);
+  return requireClient()
+    .from('profiles')
+    .upsert({ id: userId }, { onConflict: 'id', ignoreDuplicates: true })
+    .then(() => null)
+    .catch((error) => {
+      // Sign-in directory failures must never break authentication.
+      console.warn('Could not create sign-in directory entry', error?.message || error);
+      return null;
+    });
 };

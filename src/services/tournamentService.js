@@ -12,6 +12,10 @@ const unwrap = (response, action) => {
   return response?.data ?? null;
 };
 
+const TEAM_COLUMNS = 'id, tournament_id, course_id, game_id, name, logo_url, group_name, created_at, updated_at';
+const PLAYER_COLUMNS = 'id, team_id, course_id, full_name, in_game_name, profile_image_url, created_at, updated_at';
+const MATCH_RESULT_COLUMNS = 'id, match_id, team_a_score, team_b_score, winner_team_id, result_notes, created_at, updated_at';
+
 const mapGame = (row) =>
   row ? { id: row.id, name: row.name, label: row.name, short: row.id === 'valorant' ? 'VALORANT' : 'MLBB' } : null;
 
@@ -24,7 +28,7 @@ const mapTeam = (row) =>
         game: row.game_id,
         name: row.name,
         logo: row.logo_url ?? null,
-        captainId: row.captain_id ?? null,
+        captainId: null, // internal column is not exposed to public reads
         group: row.group_name ?? 'A',
         createdAt: row.created_at ?? null,
         updatedAt: row.updated_at ?? null,
@@ -35,7 +39,7 @@ const mapPlayer = (row) =>
   row
     ? {
         id: row.id,
-        userId: row.user_id ?? null,
+        userId: null, // internal auth column is not exposed to public reads
         teamId: row.team_id,
         courseId: row.course_id ?? null,
         name: row.full_name,
@@ -76,7 +80,7 @@ const mapResult = (row) =>
         teamBScore: row.team_b_score ?? 0,
         winnerTeamId: row.winner_team_id ?? null,
         notes: row.result_notes ?? '',
-        updatedBy: row.updated_by ?? null,
+        updatedBy: null, // internal auth column is not exposed to public reads
         createdAt: row.created_at ?? null,
         updatedAt: row.updated_at ?? null,
       }
@@ -120,10 +124,10 @@ export const tournamentService = {
     if (!isSupabaseReady()) return null;
     const client = requireClient();
     const [teamsResult, playersResult, matchesResult, resultsResult] = await Promise.all([
-      client.from('teams').select('*').eq('tournament_id', tournamentId),
-      client.from('players').select('*'),
+      client.from('teams').select(TEAM_COLUMNS).eq('tournament_id', tournamentId),
+      client.from('players').select(PLAYER_COLUMNS),
       client.from('matches').select('*').eq('tournament_id', tournamentId),
-      client.from('match_results').select('*'),
+      client.from('match_results').select(MATCH_RESULT_COLUMNS),
     ]);
     if (teamsResult.error) throw new Error(teamsResult.error.message);
     if (playersResult.error) throw new Error(playersResult.error.message);
@@ -153,7 +157,7 @@ export const tournamentService = {
     if (!isSupabaseReady()) return [];
     let query = requireClient()
       .from('matches')
-      .select('*, match_results(*)')
+      .select(`*, match_results(${MATCH_RESULT_COLUMNS})`)
       .eq('game_id', gameId)
       .order('round_index', { ascending: true })
       .order('scheduled_at', { ascending: true, nullsFirst: true });
@@ -177,7 +181,7 @@ export const tournamentService = {
           captain_id: payload.captainId ?? null,
           group_name: payload.group ?? 'A',
         })
-        .select('*')
+        .select(TEAM_COLUMNS)
         .single(),
       'create team'
     );
@@ -197,7 +201,7 @@ export const tournamentService = {
         .from('teams')
         .update(patch)
         .eq('id', teamId)
-        .select('*')
+        .select(TEAM_COLUMNS)
         .single(),
       'update team'
     );
@@ -232,7 +236,7 @@ export const tournamentService = {
           },
           { onConflict: 'match_id' }
         )
-        .select('*')
+        .select(MATCH_RESULT_COLUMNS)
         .single(),
       'save match result'
     );
