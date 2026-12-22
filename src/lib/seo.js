@@ -10,13 +10,15 @@ export const DEFAULT_OG_IMAGE = {
   alt: 'WEBMASTERS ESPORTS BANILAD intramurals arena backdrop',
 };
 
-// Uses the deployment-provided site URL. No production domain is hardcoded:
-// set NEXT_PUBLIC_SITE_URL in Vercel (and local .env.local) for canonical/OG URLs.
+// Stable production origin used for canonical, Open Graph, sitemap and robots
+// URLs when NEXT_PUBLIC_SITE_URL is not configured. Set NEXT_PUBLIC_SITE_URL in
+// Vercel only if the production domain changes again.
+export const PRODUCTION_SITE_URL = 'https://webmasters-esports-banilad.vercel.app';
+
 export function getSiteUrl() {
   const configured = (process.env.NEXT_PUBLIC_SITE_URL || '').trim();
   if (configured) return configured.replace(/\/+$/, '');
-  if (process.env.VERCEL_URL) return `https://${process.env.VERCEL_URL}`;
-  return 'http://localhost:3000';
+  return PRODUCTION_SITE_URL;
 }
 
 export function absoluteUrl(path = '/') {
